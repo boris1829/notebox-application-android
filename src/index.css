@@ -1,0 +1,182 @@
+body {
+  background-color: #f7f7fc;
+  font-family: Arial, sans-serif;
+}
+
+.text-purple {
+  color: #7165dc !important;
+}
+
+.btn-purple {
+  background-color: #7165dc;
+  color: white;
+  border-color: #7165dc;
+}
+
+.btn-purple:hover {
+  background-color: #5e52c6;
+  color: white;
+  border-color: #5e52c6;
+}
+
+.note-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+body {
+  background-color: #f8f7fc;
+  font-family: Arial, sans-serif;
+  margin: 0;
+}
+
+/* Home Container */
+
+.home-container {
+  max-width: 850px;
+  padding-top: 25px;
+}
+
+/* Heading */
+
+.tagline {
+  color: #8271cc;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  margin-bottom: 8px;
+}
+
+.home-heading h1 {
+  color: #29263f;
+  font-size: 34px;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+.home-heading h1 span {
+  color: #7662d4;
+}
+
+.subtitle {
+  color: #9996a5;
+  font-size: 14px;
+}
+
+/* Right Icon */
+
+.home-icon {
+  width: 60px;
+  height: 60px;
+  background-color: #eae7fb;
+  border-radius: 17px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #7965d5;
+  font-size: 30px;
+}
+
+/* Create Note Card */
+
+.create-note-card {
+  background-color: white;
+  border: 1px solid #eae8f0;
+  border-radius: 15px;
+  padding: 18px;
+  margin-top: 15px;
+}
+
+/* Pen Icon */
+
+.pen-icon {
+  width: 32px;
+  height: 32px;
+  background-color: #f0edff;
+  color: #7965d5;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.create-note-card h5 {
+  color: #29263f;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.create-note-card small {
+  color: #aaa7b2;
+  font-size: 11px;
+}
+
+/* Input Fields */
+
+.note-title-input,
+.note-content-input {
+  border: 1px solid #e7e5ec;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 13px;
+  box-shadow: none !important;
+}
+
+.note-title-input:focus,
+.note-content-input:focus {
+  border-color: #9585df;
+}
+
+.note-title-input::placeholder,
+.note-content-input::placeholder {
+  color: #aaa7b2;
+}
+
+.note-content-input {
+  resize: vertical;
+  min-height: 45px;
+}
+
+/* Add Note Button */
+
+.add-note-btn {
+  background-color: #7864d2;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 5px 18px;
+  border-radius: 7px;
+}
+
+.add-note-btn:hover {
+  background-color: #6250bd;
+  color: white;
+}
+
+/* Responsive */
+
+@media (max-width: 576px) {
+
+  .home-container {
+    padding-top: 20px;
+  }
+
+  .home-heading h1 {
+    font-size: 25px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+  }
+
+  .home-icon {
+    width: 45px;
+    height: 45px;
+    font-size: 23px;
+  }
+
+  .create-note-card {
+    padding: 14px;
+  }
+
+}
