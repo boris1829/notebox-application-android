@@ -8,6 +8,7 @@
     "@capacitor/app": "^9.0.3",
     "@capacitor/browser": "^9.0.3",
     "@capacitor/core": "^9.2.1",
+    "@capawesome/capacitor-file-picker": "^9.0.0",
     "@reduxjs/toolkit": "^2.17.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",

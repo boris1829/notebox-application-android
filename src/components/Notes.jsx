@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-
+import { registerPlugin, Capacitor } from '@capacitor/core';
 import Header from './Header';
 import NoteForm from './NoteForm';
 import NoteCard from './NoteCard';
@@ -8,6 +8,18 @@ import SearchBar from './SearchBar';
 
 import { loadNotes, saveNotes } from '../utils/storage';
 import { toast } from 'react-toastify';
+import Home from './pages/Home';
+import ViewNotes from './pages/ViewNotes';
+import CreateNote from './pages/CreateNote';
+import Search from './pages/Search';
+import Settings from './pages/Settings';
+import Appearance from './pages/Appearance';
+import AppInfo from './pages/AppInfo';
+import PinnedNotes from './pages/PinnedNotes';
+import EditNote from './pages/EditNote';
+import NoteDetails from './pages/NoteDetails';
+
+const FolderAccess = registerPlugin('FolderAccess');
 
 const Notes = () => {
   const navigate = useNavigate();
@@ -16,7 +28,8 @@ const Notes = () => {
     const path = location.pathname;
     if (path === '/view/details') return 'details';
     if (path === '/edit') return 'create';
-    return path.replace('/', '') || 'create';
+    if (path === '/' || path === '/home') return 'home';
+    return path.replace('/', '') || 'home';
   });
   const [selectedNote, setSelectedNote] = useState(null);
   const [notes, setNotes] = useState(loadNotes);
@@ -24,16 +37,101 @@ const Notes = () => {
   const [editingNote, setEditingNote] = useState(null);
   const [showPinnedOnly, setShowPinnedOnly] = useState(false);
   const [showUnPinned, setShowUnPinned] = useState(false);
+  const [searchShowPinnedOnly, setSearchShowPinnedOnly] = useState(false);
+  const [searchShowUnPinned, setSearchShowUnPinned] = useState(false);
+  const [theme, setTheme] = useState(
+    localStorage.getItem('notebox-theme') || 'light'
+  );
+  const [selectedFolder, setSelectedFolder] = useState(
+    localStorage.getItem('notebox-folder') || ''
+  );
+  const [updateInfo, setUpdateInfo] = useState({
+    status: 'checking',
+    version: ''
+  });
+
+  // App Update Status Listener
+  useEffect(() => {
+    const handleUpdateStatus = (event) => {
+      setUpdateInfo(event.detail);
+    };
+
+    window.addEventListener(
+      'notebox-update-status',
+      handleUpdateStatus
+    );
+
+    if (window.noteboxUpdateInfo) {
+      setUpdateInfo(window.noteboxUpdateInfo);
+    }
+
+    return () => {
+      window.removeEventListener(
+        'notebox-update-status',
+        handleUpdateStatus
+      );
+    };
+  }, []);
+
+  const handleChooseFolder = async () => {
+    try {
+      if (!Capacitor.isNativePlatform()) {
+        toast.info('Folder selection is available in Android App only.');
+        return;
+      }
+      const result = await FolderAccess.chooseFolder();
+      if (result.uri) {
+        setSelectedFolder(result.uri);
+        localStorage.setItem('notebox-folder', result.uri);
+        toast.success('Folder Selected Successfully!');
+      }
+    } catch (error) {
+      console.log('Folder selection:', error);
+    }
+  };
+
+  // Theme Effects
+  useEffect(() => {
+    document.documentElement.setAttribute('data-bs-theme', theme);
+    localStorage.setItem('notebox-theme', theme);
+  }, [theme]);
+
+  // Sync page with URL navigation
+  useEffect(() => {
+    const path = location.pathname;
+
+    if (path === '/view/details') {
+      setPage('details');
+    } else if (path === '/view') {
+      setPage('view');
+      setSelectedNote(null);
+    } else if (path === '/pinned') {
+      setPage('pinned');
+      setSelectedNote(null);
+    } else if (path === '/search') {
+      setPage('search');
+    } else if (path === '/settings') {
+      setPage('settings');
+    } else if (path === '/info') {
+      setPage('info');
+    } else if (path === '/create' || path === '/edit') {
+      setPage('create');
+      setSelectedNote(null);
+    } else if (path === '/' || path === '/home') {
+      setPage('home');
+      setSelectedNote(null);
+    }
+  }, [location.pathname]);
 
   //Page Navigation
   const handlePageChange = (p) => {
     setPage(p);
-    navigate(`/${p}`);
+    navigate(p === 'home' ? '/' : `/${p}`);
     setSelectedNote(null);
     setSearchText('');
     setShowPinnedOnly(false);
-    setShowUnPinned(false)
-    if (p === 'view' || p === 'pinned') {
+    setShowUnPinned(false);
+    if (p === 'view' || p === 'pinned' || p === 'home') {
       setEditingNote(null);
     }
   };
@@ -43,20 +141,49 @@ const Notes = () => {
     saveNotes(notes);
   }, [notes]);
 
+  const saveNoteAsText = async (note) => {
+    try {
+      if (!Capacitor.isNativePlatform()) return;
+      if (!selectedFolder) {
+        toast.info('Note saved. Choose a folder to export as TXT.');
+        return;
+      }
+      // Use Note Title as File Name
+      const safeTitle = note.title
+        .replace(/[\\/:*?"<>|]/g, '_')
+        .trim();
+      const fileName = `${safeTitle}.txt`;
+
+      // Title at top and content below
+      const content = `${note.title}\n\n${note.content}`;
+      const result = await FolderAccess.saveTextFile({
+        folderUri: selectedFolder,
+        fileName,
+        content
+      });
+      if (result.success) {
+        toast.success('TXT File Saved Successfully!');
+      }
+    } catch (error) {
+      console.error('TXT Export Error:', error);
+      toast.error('Unable to export TXT file.');
+    }
+  };
+
   // Add and Update Note
-  const handleSave = (data) => {
+  const handleSave = async (data) => {
     if (editingNote) {
+      const updatedNote = {
+        ...editingNote,
+        ...data,
+        updatedAt: new Date().toISOString()
+      };
       setNotes(oldNotes =>
         oldNotes.map(note =>
-          note.id === editingNote.id
-            ? {
-              ...note,
-              ...data,
-              updatedAt: new Date().toISOString()
-            }
-            : note
+          note.id === editingNote.id ? updatedNote : note
         )
       );
+      await saveNoteAsText(updatedNote);
       toast.success("Note Updated Successfully!");
       setEditingNote(null);
     } else {
@@ -67,9 +194,9 @@ const Notes = () => {
         pinned: false,
         createdAt: now,
         updatedAt: now
-
       };
       setNotes(oldNotes => [newNote, ...oldNotes]);
+      await saveNoteAsText(newNote);
       toast.success("Note Created Successfully!");
     }
   };
@@ -121,16 +248,26 @@ const Notes = () => {
 
   // Search and Filter
   const filteredNotes = useMemo(() => {
+
     const query = searchText.toLowerCase().trim();
+
+    const activePinnedOnly = page === 'search'
+      ? searchShowPinnedOnly
+      : showPinnedOnly;
+
+    const activeUnPinned = page === 'search'
+      ? searchShowUnPinned
+      : showUnPinned;
+
     return notes
       .filter(note =>
         page !== 'pinned' || note.pinned
       )
       .filter(note =>
-        !showPinnedOnly || note.pinned
+        !activePinnedOnly || note.pinned
       )
       .filter(note =>
-        !showUnPinned || !note.pinned
+        !activeUnPinned || !note.pinned
       )
       .filter(note =>
         note.title.toLowerCase().includes(query)
@@ -140,7 +277,15 @@ const Notes = () => {
         new Date(b.updatedAt) - new Date(a.updatedAt)
       );
 
-  }, [notes, searchText, showPinnedOnly, showUnPinned, page]);
+  }, [
+    notes,
+    searchText,
+    showPinnedOnly,
+    showUnPinned,
+    searchShowPinnedOnly,
+    searchShowUnPinned,
+    page
+  ]);
 
   return (
     <>
@@ -156,222 +301,124 @@ const Notes = () => {
       />
       <main className="container">
 
+        {/* HOME PAGE */}
+        {page === 'home' && (
+          <Home
+            notes={notes}
+            handlePageChange={handlePageChange}
+            handleViewDetails={handleViewDetails}
+            handleEdit={handleEdit}
+            handleDelete={handleDelete}
+            handleTogglePin={handleTogglePin}
+          />
+        )}
+
+        {/* SEARCH PAGE */}
+        {page === 'search' && (
+          <Search
+            searchText={searchText}
+            setSearchText={setSearchText}
+            showPinnedOnly={searchShowPinnedOnly}
+            setShowPinnedOnly={setSearchShowPinnedOnly}
+            showUnPinned={searchShowUnPinned}
+            setShowUnPinned={setSearchShowUnPinned}
+            filteredNotes={filteredNotes}
+            handleViewDetails={handleViewDetails}
+            handleEdit={handleEdit}
+            handleDelete={handleDelete}
+            handleTogglePin={handleTogglePin}
+          />
+        )}
+
+        {/* SETTINGS PAGE */}
+        {page === 'settings' && (
+          <Settings
+            theme={theme}
+            setTheme={setTheme}
+            handleChooseFolder={handleChooseFolder}
+            handlePageChange={handlePageChange}
+          />
+        )}
+
+        {/* Appearance page */}
+        {page === 'appearance' && (
+          <Appearance />
+        )}
+
+        {/* APP INFO PAGE */}
+        {page === 'info' && (
+          <AppInfo updateInfo={updateInfo} />
+        )}
 
         {/* CREATE NOTE PAGE */}
+        {page === 'create' && !editingNote && (
+          <CreateNote
+            editingNote={null}
+            handleSave={handleSave}
+            setEditingNote={setEditingNote}
+            setPage={setPage}
+          />
+        )}
 
-        {page === 'create' && (
-          <div className='container home-container'>
-            <div className='home-heading d-flex justify-content-between align-items-center'>
-
-              <div>
-                {editingNote ? (
-                  <>
-                    <p className='tagline'>UPDATE YOUR NOTES</p>
-
-                    <h1>
-                      Refine your <span>thoughts.</span>
-                    </h1>
-
-                    <p className="subtitle">
-                      Make changes to your note and keep your ideas up to date.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p className='tagline'>YOUR PERSONAL SPACE</p>
-
-                    <h1>
-                      Capture your <span>thoughts.</span>
-                    </h1>
-
-                    <p className="subtitle">
-                      A calm place for ideas, reminders and everything in between.
-                    </p>
-                  </>
-                )}
-              </div>
-
-              <div className="home-icon">
-                <i className={`bi ${editingNote ? 'bi-pencil-square' : 'bi-journal-text'}`}></i>
-              </div>
-
-            </div>
-            {/* Create Note Card */}
-            <div className="create-note-card">
-
-              <div className="d-flex align-items-center mb-3">
-
-                <div className="pen-icon">
-                  <i className="bi bi-pencil"></i>
-                </div>
-
-                <div className="ms-3">
-                  <h5 className="mb-0">
-                    {editingNote ? 'Edit Your Note' : 'Create a New Note'}</h5>
-                  <small style={{ color: "black", fontWeight: "bold" }}>What would you like to remember?</small>
-                </div>
-
-              </div>
-              <NoteForm
-                editingNote={editingNote}
-                onSave={handleSave}
-                onCancel={() => {
-                  setEditingNote(null);
-                  setPage('view');
-                }}
-              />
-            </div>
-          </div>
-
+        {page === 'create' && editingNote && (
+          <EditNote
+            editingNote={editingNote}
+            handleSave={handleSave}
+            setEditingNote={setEditingNote}
+            setPage={setPage}
+          />
         )}
 
 
         {/* VIEW NOTES PAGE */}
+        {(page === 'view') && (
+          <ViewNotes
+            page={page}
+            setPage={setPage}
+            notes={notes}
+            selectedNote={selectedNote}
+            setSelectedNote={setSelectedNote}
+            showPinnedOnly={showPinnedOnly}
+            setShowPinnedOnly={setShowPinnedOnly}
+            showUnPinned={showUnPinned}
+            setShowUnPinned={setShowUnPinned}
+            searchText={searchText}
+            setSearchText={setSearchText}
+            filteredNotes={filteredNotes}
+            navigate={navigate}
+            handleEdit={handleEdit}
+            handleDelete={handleDelete}
+            handleTogglePin={handleTogglePin}
+            handleViewDetails={handleViewDetails}
+          />
+        )}
 
-        {(page === 'view' || page === 'pinned' || page === 'details') && (
+        {page === 'details' && selectedNote && (
+          <NoteDetails
+            selectedNote={selectedNote}
+            setSelectedNote={setSelectedNote}
+            handleEdit={handleEdit}
+            handleDelete={handleDelete}
+            handleTogglePin={handleTogglePin}
+            navigate={navigate}
+            setPage={setPage}
+          />
+        )}
 
-          <>
-
-            <div className="mb-1">
-
-              <h1 className="fw-bold"
-                style={
-                  {
-                    color: selectedNote
-                      ? "orangered"
-                      : page === 'pinned'
-                        ? 'darkgoldenrod'
-                        : 'navy'
-                  }}>
-                {selectedNote
-                  ? selectedNote.title
-                  : page === 'pinned'
-                    ? 'Pinned Notes'
-                    : 'Your Notes'}
-              </h1>
-            </div>
-
-            {/* NOTE DETAILS PAGE */}
-            {page === 'details' && selectedNote ? (
-
-              <div className="card border-0 mb-0 mt-0 bg-transparent">
-                <div className="card-body px-2 px-md-4">
-                  <p className="note-content fs-5 p-3 rounded-3">
-                    {selectedNote.content}
-                  </p>
-                  <div className="mt-1 d-flex gap-2 flex-wrap">
-
-                    <button
-                      className="btn btn-primary"
-                      onClick={() => {
-                        handleEdit(selectedNote);
-                        setSelectedNote(null);
-                      }}
-                    >
-                      <i className="bi bi-pencil me-2"></i>
-                      Edit
-                    </button>
-
-                    <button
-                      className="btn btn-danger"
-                      onClick={() => {
-                        handleDelete(selectedNote.id);
-                        setSelectedNote(null);
-                      }}
-                    >
-                      <i className="bi bi-trash me-2"></i>
-                      Delete
-                    </button>
-
-                    <button
-                      className={`btn btn-sm ${selectedNote.pinned ? 'btn-warning' : 'btn-outline-warning'}`}
-                      onClick={
-                        () => {
-                          handleTogglePin(selectedNote.id);
-                          setSelectedNote({ ...selectedNote, pinned: !selectedNote.pinned });
-                        }}
-                    >
-                      <i className="bi bi-pin-angle-fill me-2"></i>
-                      {selectedNote.pinned ? 'Unpin' : 'Pin'}
-                    </button>
-
-                  </div>
-                </div>
-                <div className='mt-0'>
-                  <button
-                    className="btn btn-dark mt-4 d-flex "
-                    onClick={() => {
-                      setSelectedNote(null);
-                      navigate('/view');
-                      setPage('view');
-                    }}
-                  >
-                    <i className="bi bi-arrow-left me-2"></i>
-                    Back to Notes
-                  </button>
-                </div>
-              </div>
-
-            ) : (
-              <>
-                {/* SEARCH BAR */}
-
-                <SearchBar
-                  searchText={searchText}
-                  setSearchText={setSearchText}
-                  showPinnedOnly={showPinnedOnly}
-                  setShowPinnedOnly={setShowPinnedOnly}
-                  showUnPinned={showUnPinned}
-                  setShowUnPinned={setShowUnPinned}
-                />
-                {/* NOTES HEADING ONLY */}
-
-                {filteredNotes.length > 0 ? (
-
-                  <div className="row g-3">
-
-                    {filteredNotes.map(note => (
-
-                      <div className="col-12 col-md-6 col-lg-4" key={note.id}>
-
-                        <NoteCard
-                          note={note}
-                          onView={() => handleViewDetails(note)}
-                          onEdit={handleEdit}
-                          onDelete={handleDelete}
-                          onTogglePin={handleTogglePin}
-                        />
-
-                      </div>
-
-                    ))}
-
-                  </div>
-
-                ) : (
-
-                  <div className="text-center bg-white p-5 rounded shadow-sm">
-
-                    <i className="bi bi-journal-x display-4 text-purple"></i>
-
-                    <h5 className="mt-3 fw-bold">
-                      No Notes Found
-                    </h5>
-
-                    <p className="text-secondary">
-                      No matching notes available.
-                    </p>
-
-                  </div>
-
-                )}
-
-              </>
-
-            )}
-
-          </>
-
+        {page === 'pinned' && (
+          <PinnedNotes
+            notes={notes}
+            searchText={searchText}
+            setSearchText={setSearchText}
+            showPinnedOnly={showPinnedOnly}
+            setShowPinnedOnly={setShowPinnedOnly}
+            showUnPinned={showUnPinned}
+            setShowUnPinned={setShowUnPinned}
+            handleViewDetails={handleViewDetails}
+            handleEdit={handleEdit}
+            handleDelete={handleDelete}
+            handleTogglePin={handleTogglePin}
+          />
         )}
 
       </main>

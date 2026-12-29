@@ -52,8 +52,21 @@ body,
   margin: 0;
 }
 
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
 body {
   overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#root {
+  min-height: 100vh;
 }
 
 .container {
@@ -65,9 +78,9 @@ body {
 .note-content {
   width: 100%;
   max-width: 750px;
-  background-color: bisque;
   overflow-wrap: anywhere;
   line-height: 1.7;
+  white-space: pre-wrap;
 }
 
 /* Note Cards */

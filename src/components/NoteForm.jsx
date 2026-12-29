@@ -22,10 +22,12 @@ const NoteForm = ({ editingNote, onSave, onCancel }) => {
   const handleSubmit = (e) => {
 
     e.preventDefault();
+
     if (!title.trim()) {
       toast.warning("Please Enter Note Title!");
       return;
     }
+
     if (!content.trim()) {
       toast.warning("Please Enter Note Contents!");
       return;
@@ -46,14 +48,14 @@ const NoteForm = ({ editingNote, onSave, onCancel }) => {
 
       <input
         type="text"
-        className="form-control note-title-input mb-2"
+        className="form-control note-title-input mb-2 bg-body text-body"
         placeholder="Give your note a title..."
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
 
       <textarea
-        className="form-control note-content-input mb-2"
+        className="form-control note-content-input mb-2 bg-body text-body"
         placeholder="Start writing here..."
         value={content}
         onChange={(e) => setContent(e.target.value)}
@@ -66,6 +68,7 @@ const NoteForm = ({ editingNote, onSave, onCancel }) => {
         </i>{" "}
         {editingNote ? 'Update Note' : 'Save Note'}
       </button>
+
       {editingNote && (
 
         <button
@@ -77,8 +80,9 @@ const NoteForm = ({ editingNote, onSave, onCancel }) => {
         </button>
 
       )}
+
     </form>
   );
-}
+};
 
 export default NoteForm;

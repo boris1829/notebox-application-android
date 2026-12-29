@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
 
         registerPlugin(ApkUpdaterPlugin.class);
+        registerPlugin(FolderAccessPlugin.class);
 
         super.onCreate(savedInstanceState);
 

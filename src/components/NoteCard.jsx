@@ -1,59 +1,36 @@
 import React from 'react';
 
-const NoteCard = ({ note, onView, onEdit, onDelete, onTogglePin }) => {
+const NoteCard = ({ note, onView, onTogglePin }) => {
 
     return (
+        <div className="card shadow-sm border rounded-4 bg-body text-body h-100">
 
-        <div className="card shadow-sm border-light-subtle rounded-5 bg-dark bg-gradient h-100">
+            <div className="card-body d-flex justify-content-between align-items-center gap-2">
 
-            <div className="card-body d-flex flex-column flex-sm-row 
-             justify-content-between align-items-start align-items-sm-center gap-2">
-
-                <h5
-                    className="fw-bold mb-0 text-break flex-grow-1"
-                    style={{
-                        color:"goldenrod",
-                    }}
-                >
+                <h5 className="fw-bold mb-0 text-break flex-grow-1 text-primary">
                     {note.title}
                 </h5>
 
-                <div className="d-flex gap-1 flex-shrink-0">
+                <div className="d-flex gap-2 flex-shrink-0">
 
                     {/* View */}
-                    <button className='btn btn-sm btn-success '
-                    onClick={()=> onView(note)}
-                    title='View Note'>
-                        <i className='bi bi-arrow-right-square'></i>
-                    </button>
-
-
-                    {/* Edit */}
-
                     <button
-                        className="btn btn-sm btn-primary"
-                        onClick={() => onEdit(note)}
-                        title="Edit Note"
+                        className="btn btn-sm btn-success"
+                        onClick={() => onView(note)}
+                        title="View Note"
                     >
-                        <i className="bi bi-pencil"></i>
+                        <i className="bi bi-arrow-right-square"></i>
                     </button>
-
-                    {/* Delete */}
-
-                    <button
-                        className="btn btn-sm btn-danger"
-                        onClick={() => onDelete(note.id)}
-                        title="Delete Note"
-                    >
-                        <i className="bi bi-trash"></i>
-                    </button>
-
 
                     {/* Pin */}
-
                     <button
+                        type="button"
                         className={`btn btn-sm ${note.pinned ? 'btn-warning' : 'btn-outline-warning'}`}
-                        onClick={() => onTogglePin(note.id)}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            onTogglePin(note.id);
+                        }}
                         title={note.pinned ? 'Unpin Note' : 'Pin Note'}
                     >
                         <i className="bi bi-pin-angle-fill"></i>
@@ -61,13 +38,10 @@ const NoteCard = ({ note, onView, onEdit, onDelete, onTogglePin }) => {
 
                 </div>
 
-
-
             </div>
 
         </div>
-
     );
-}
+};
 
 export default NoteCard;

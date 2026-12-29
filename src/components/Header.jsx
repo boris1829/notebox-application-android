@@ -11,119 +11,130 @@ const Header = ({
     setSelectedNote
 }) => {
 
+    const handleNavigation = (value) => {
+        setSelectedNote(null);
+        setEditingNote(null);
+        setPage(value);
+    };
+
+    const menuItems = [
+        { name: 'Home', icon: 'bi-house', value: 'home' },
+        { name: 'Notes', icon: 'bi-journal-text', value: 'view' },
+        { name: 'Create', icon: 'bi-plus-circle', value: 'create' },
+        { name: 'Pinned', icon: 'bi-pin-angle', value: 'pinned' },
+        { name: 'Search', icon: 'bi-search', value: 'search' }
+    ];
+
     return (
         <>
-            <nav className="navbar bg-transparent border-bottom border-secondary-subtle">
+            {/* TOP NAVBAR */}
+
+            <nav className="navbar bg-body border-bottom shadow-sm sticky-top">
                 <div className="container py-2">
 
-                    <div className="d-flex flex-column flex-sm-row 
-                    justify-content-between align-items-center w-100 gap-3">
+                    <a
+                        className="navbar-brand fw-bold mb-0"
+                        style={{
+                            color: 'var(--bs-primary)',
+                            fontSize: '26px'
+                        }}
+                        href="#"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleNavigation('home');
+                        }}
+                    >
+                        <i className="bi bi-journal-richtext me-2"></i>
+                        NoteBox
+                    </a>
 
-                        <a
-                            className="navbar-brand fw-bold mb-0"
-                            style={{
-                                color: 'darkmagenta',
-                                fontSize: "28px"
-                            }}
-                            href="#"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                setSelectedNote(null);
-                                setEditingNote(null);
-                                setPage('create');
-                            }}
+                    {/* TOP RIGHT MENU */}
+
+                    <div className="dropdown">
+
+                        <button
+                            className="btn bg-body text-body border-0"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-label="Menu"
                         >
-                            <i className="bi bi-journal-richtext me-2"></i>
-                            Note - Box
-                        </a>
+                            <i className="bi bi-three-dots-vertical fs-4"></i>
+                        </button>
 
-                        <div className="d-flex gap-2 flex-wrap justify-content-center">
+                        <ul className="dropdown-menu dropdown-menu-end shadow">
 
-                            <button
-                                className={`fw-bold btn btn-sm ${page === 'view'
-                                    ? 'btn-primary'
-                                    : 'btn-outline-primary'}`}
-                                onClick={() => setPage('view')}
-                            >
-                                <i className="bi bi-journal-text me-1"></i>
-                                Notes: {notesCount}
-                            </button>
+                            <li>
+                                <button
+                                    className="dropdown-item"
+                                    onClick={() => handleNavigation('home')}
+                                >
+                                    <i className="bi bi-house me-2"></i>
+                                    Home
+                                </button>
+                            </li>
 
-                            <button
-                                className={`fw-bold btn btn-sm ${page === 'pinned'
-                                    ? 'btn-warning'
-                                    : 'btn-outline-warning'}`}
-                                onClick={() => setPage('pinned')}
-                            >
-                                <i className="bi bi-pin-angle-fill me-1"></i>
-                                Pinned: {pinnedCount}
-                            </button>
+                            <li>
+                                <button
+                                    className="dropdown-item"
+                                    onClick={() => handleNavigation('settings')}
+                                >
+                                    <i className="bi bi-gear me-2"></i>
+                                    Settings
+                                </button>
+                            </li>
 
-                        </div>
+                            <li>
+                                <button
+                                    className="dropdown-item"
+                                    onClick={() => handleNavigation('info')}
+                                >
+                                    <i className="bi bi-info-circle me-2"></i>
+                                    About Info
+                                </button>
+                            </li>
 
+                        </ul>
                     </div>
 
                 </div>
             </nav>
 
-            <div className="bg-transparent border-bottom border-secondary-subtle">
-                <div className="container py-2">
 
-                    <div className="d-flex justify-content-center 
-                    flex-wrap gap-2">
+            {/* BOTTOM ICON NAVIGATION */}
 
-                        <button
-                            className={`fw-bold btn ${page === 'create' && !editingNote
-                                ? 'btn-primary'
-                                : 'btn-outline-secondary'}`}
-                            onClick={() => {
-                                setEditingNote(null);
-                                setPage('create');
-                            }}
-                        >
-                            <i className="bi bi-journal-plus me-2"></i>
-                            Create Notes
-                        </button>
+            <nav className="navbar bg-body border-top shadow-lg fixed-bottom">
 
-                        {editingNote && page === 'create' && (
+                <div className="container">
+
+                    <div className="d-flex justify-content-around align-items-center w-100 py-1">
+
+                        {menuItems.map((item) => (
+
                             <button
-                                className="fw-bold btn btn-primary"
-                                onClick={() => setPage('create')}
+                                key={item.value}
+                                type="button"
+                                title={item.name}
+                                aria-label={item.name}
+                                className={`btn border-0 d-flex align-items-center justify-content-center px-3 py-1 ${page === item.value ||
+                                        (item.value === 'create' && page === 'edit')
+                                        ? 'text-primary'
+                                        : 'text-secondary'
+                                    }`}
+                                onClick={() => handleNavigation(item.value)}
                             >
-                                <i className="bi bi-pencil-square me-2"></i>
-                                Edit Notes
-                            </button>
-                        )}
 
-                        <button
-                            className={`fw-bold btn ${page === 'view' && !selectedNote
-                                ? 'btn-primary'
-                                : 'btn-outline-secondary'}`}
-                            onClick={() => {
-                                setSelectedNote(null);
-                                setPage('view');
-                            }}
-                        >
-                            <i className="bi bi-journal-text me-2"></i>
-                            View Notes
-                        </button>
+                                <i className={`bi ${item.icon} fs-4`}></i>
 
-                        {page === 'pinned' && (
-                            <button
-                                className="fw-bold btn btn-warning"
-                                onClick={() => {
-                                    setSelectedNote(null);
-                                    setPage('pinned');
-                                }}
-                            >
-                                Pinned Notes
                             </button>
-                        )}
+
+                        ))}
 
                     </div>
 
                 </div>
-            </div>
+
+            </nav>
+
         </>
     );
 };
