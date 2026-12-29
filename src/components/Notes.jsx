@@ -255,15 +255,11 @@ const Notes = () => {
             {page === 'details' && selectedNote ? (
 
               <div className="card border-0 mb-0 mt-0 bg-transparent">
-                <div className="card-body px-5">
-                  <p className="note-content fs-5 p-3"
-                    style={{
-                      width: "500px",
-                      backgroundColor: "bisque",
-                    }}>
+                <div className="card-body px-2 px-md-4">
+                  <p className="note-content fs-5 p-3 rounded-3">
                     {selectedNote.content}
                   </p>
-                  <div className="mt-1 d-flex gap-2">
+                  <div className="mt-1 d-flex gap-2 flex-wrap">
 
                     <button
                       className="btn btn-primary"

@@ -3,11 +3,13 @@ import Notes from './components/Notes';
 import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer } from 'react-toastify';
 import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom';
+import AppUpdateChecker from './AppUpdateChecker';
 
 const App = () => {
   return (
     <>
       <HashRouter>
+        <AppUpdateChecker />
         <ToastContainer
           position="top-center"
           autoClose={1000}
