@@ -1,6 +1,6 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0",
-  "apkUrl": "",
-  "releaseNotes": "Initial NoteBox Release"
+  "versionCode": 2,
+  "versionName": "1.1",
+  "apkUrl": "https://github.com/boris1829/notebox-application-android/releases/download/v1.1/app-debug.apk",
+  "releaseNotes": "NoteBox version 1.1 - New updates and improvements"
 }
