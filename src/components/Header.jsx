@@ -4,7 +4,7 @@ const Header = ({ notesCount, pinnedCount, page, setPage,
 
     return (
         <>
-            <nav className="navbar bg-white border-bottom border-black">
+            <nav className="navbar bg-transparent border-bottom border-secondary-subtle">
                 <div className="container py-2">
 
                     <a className="navbar-brand fw-bold"
@@ -27,7 +27,7 @@ const Header = ({ notesCount, pinnedCount, page, setPage,
 
                     <div className="d-flex gap-2">
                         <button
-                            className={`btn ${page === 'view' ? 'btn-primary' : 'btn-outline-primary'}`}
+                            className={`fw-bold btn ${page === 'view' ? 'btn-primary' : 'btn-outline-primary'}`}
                             onClick={() => setPage('view')}
                         >
                             <i className="bi bi-journal-text me-1"></i>
@@ -35,7 +35,7 @@ const Header = ({ notesCount, pinnedCount, page, setPage,
                         </button>
 
                         <button
-                            className={`btn ${page === 'pinned' ? 'btn-warning' : 'btn-outline-warning'}`}
+                            className={`fw-bold btn ${page === 'pinned' ? 'btn-warning' : 'btn-outline-warning'}`}
                             onClick={() => setPage('pinned')}
                         >
                             <i className="bi bi-pin-angle-fill me-1"></i>
@@ -47,11 +47,11 @@ const Header = ({ notesCount, pinnedCount, page, setPage,
                 </div>
             </nav>
 
-            <div className="bg-white">
+            <div className="bg-transparent">
                 <div className="container py-2 d-flex justify-content-center">
 
                     <button
-                        className={`btn 
+                        className={`fw-bold btn 
                             ${`btn ${page === 'create' && !editingNote
                                 ? 'btn-primary'
                                 : 'btn-outline-secondary'}`}  mx-2`}
@@ -66,7 +66,7 @@ const Header = ({ notesCount, pinnedCount, page, setPage,
 
                     {editingNote && page === 'create' && (
                         <button
-                            className="btn btn-primary"
+                            className="fw-bold btn btn-primary"
                             onClick={() => setPage('create')}
                         >
                             <i className="bi bi-pencil-square me-2"></i>
@@ -75,7 +75,7 @@ const Header = ({ notesCount, pinnedCount, page, setPage,
                     )}
 
                     <button
-                        className={`btn 
+                        className={`fw-bold btn 
                             ${page === 'view' && !selectedNote
                                 ? 'btn-primary'
                                 : 'btn-outline-secondary'}  mx-2`}
@@ -90,7 +90,7 @@ const Header = ({ notesCount, pinnedCount, page, setPage,
                     {page === 'pinned' && (
 
                         <button
-                            className="btn btn-primary"
+                            className="fw-bold btn btn-primary"
                             onClick={() => {
                                 setSelectedNote(null);
                                 setPage('pinned');

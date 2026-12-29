@@ -23,7 +23,7 @@ const Notes = () => {
   const [searchText, setSearchText] = useState('');
   const [editingNote, setEditingNote] = useState(null);
   const [showPinnedOnly, setShowPinnedOnly] = useState(false);
-  const [showUnPinned,setShowUnPinned] = useState(false);
+  const [showUnPinned, setShowUnPinned] = useState(false);
 
   //Page Navigation
   const handlePageChange = (p) => {
@@ -129,7 +129,7 @@ const Notes = () => {
       .filter(note =>
         !showPinnedOnly || note.pinned
       )
-      .filter(note=>
+      .filter(note =>
         !showUnPinned || !note.pinned
       )
       .filter(note =>
@@ -140,7 +140,7 @@ const Notes = () => {
         new Date(b.updatedAt) - new Date(a.updatedAt)
       );
 
-  }, [notes, searchText, showPinnedOnly,showUnPinned, page]);
+  }, [notes, searchText, showPinnedOnly, showUnPinned, page]);
 
   return (
     <>
@@ -208,7 +208,7 @@ const Notes = () => {
                 <div className="ms-3">
                   <h5 className="mb-0">
                     {editingNote ? 'Edit Your Note' : 'Create a New Note'}</h5>
-                  <small>What would you like to remember?</small>
+                  <small style={{ color: "black", fontWeight: "bold" }}>What would you like to remember?</small>
                 </div>
 
               </div>
@@ -254,7 +254,7 @@ const Notes = () => {
             {/* NOTE DETAILS PAGE */}
             {page === 'details' && selectedNote ? (
 
-              <div className="card border-0 mb-0 mt-0">
+              <div className="card border-0 mb-0 mt-0 bg-transparent">
                 <div className="card-body px-5">
                   <p className="note-content fs-5 p-3"
                     style={{
@@ -303,7 +303,7 @@ const Notes = () => {
                 </div>
                 <div className='mt-0'>
                   <button
-                    className="btn btn-outline-secondary mt-4 d-flex "
+                    className="btn btn-dark mt-4 d-flex "
                     onClick={() => {
                       setSelectedNote(null);
                       navigate('/view');

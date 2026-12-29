@@ -1,6 +1,20 @@
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
 body {
-  background-color: #f7f7fc;
+  min-height: 100vh;
   font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,
+      #c5b4d6 0%,
+      #f3e8ff 25%,
+      #dbeafe 50%,
+      #f3e8ff 75%,
+      #c5b4d6 100%);
+  background-attachment: fixed;
 }
 
 .text-purple {
@@ -24,12 +38,6 @@ body {
   overflow-wrap: anywhere;
 }
 
-body {
-  background-color: #f8f7fc;
-  font-family: Arial, sans-serif;
-  margin: 0;
-}
-
 /* Home Container */
 
 .home-container {
@@ -41,8 +49,8 @@ body {
 
 .tagline {
   color: #8271cc;
-  font-size: 10px;
-  font-weight: bold;
+  font-size: 14px;
+  font-weight: bolder;
   letter-spacing: 4px;
   margin-bottom: 8px;
 }
@@ -59,7 +67,7 @@ body {
 }
 
 .subtitle {
-  color: #9996a5;
+  color: #312a4d;
   font-size: 14px;
 }
 
@@ -80,7 +88,7 @@ body {
 /* Create Note Card */
 
 .create-note-card {
-  background-color: white;
+  background-color: whitesmoke;
   border: 1px solid #eae8f0;
   border-radius: 15px;
   padding: 18px;
@@ -166,7 +174,7 @@ body {
   }
 
   .subtitle {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .home-icon {

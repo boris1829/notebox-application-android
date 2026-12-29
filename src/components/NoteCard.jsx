@@ -4,7 +4,7 @@ const NoteCard = ({ note, onView, onEdit, onDelete, onTogglePin }) => {
 
     return (
 
-        <div className="card shadow-lg border-dark-subtle rounded-5 h-100">
+        <div className="card shadow-sm border-light-subtle rounded-5 bg-dark bg-gradient h-100">
 
             <div className="card-body d-flex flex-column flex-sm-row 
              justify-content-between align-items-start align-items-sm-center gap-2">
@@ -12,7 +12,7 @@ const NoteCard = ({ note, onView, onEdit, onDelete, onTogglePin }) => {
                 <h5
                     className="fw-bold mb-0 text-break flex-grow-1"
                     style={{
-                        color:"teal"
+                        color:"goldenrod",
                     }}
                 >
                     {note.title}
@@ -21,7 +21,7 @@ const NoteCard = ({ note, onView, onEdit, onDelete, onTogglePin }) => {
                 <div className="d-flex gap-1 flex-shrink-0">
 
                     {/* View */}
-                    <button className='btn btn-sm btn-outline-secondary '
+                    <button className='btn btn-sm btn-success '
                     onClick={()=> onView(note)}
                     title='View Note'>
                         <i className='bi bi-arrow-right-square'></i>
@@ -31,7 +31,7 @@ const NoteCard = ({ note, onView, onEdit, onDelete, onTogglePin }) => {
                     {/* Edit */}
 
                     <button
-                        className="btn btn-sm btn-outline-primary"
+                        className="btn btn-sm btn-primary"
                         onClick={() => onEdit(note)}
                         title="Edit Note"
                     >
@@ -41,7 +41,7 @@ const NoteCard = ({ note, onView, onEdit, onDelete, onTogglePin }) => {
                     {/* Delete */}
 
                     <button
-                        className="btn btn-sm btn-outline-danger"
+                        className="btn btn-sm btn-danger"
                         onClick={() => onDelete(note.id)}
                         title="Delete Note"
                     >
