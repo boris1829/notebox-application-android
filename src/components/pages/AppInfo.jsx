@@ -1,6 +1,23 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { App } from '@capacitor/app';
 
 const AppInfo = ({ updateInfo }) => {
+
+    const [appVersion, setAppVersion] = useState('');
+
+    useEffect(() => {
+        const getAppVersion = async () => {
+            try {
+                const info = await App.getInfo();
+                setAppVersion(info.version);
+            } catch (error) {
+                console.error('Unable to get app version:', error);
+                setAppVersion('Unknown');
+            }
+        };
+
+        getAppVersion();
+    }, []);
 
     const getUpdateStatus = () => {
         switch (updateInfo.status) {
@@ -71,7 +88,7 @@ const AppInfo = ({ updateInfo }) => {
                 </p>
 
                 <span className="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">
-                    Version 1.2
+                    Version {appVersion || 'Loading...'}
                 </span>
 
             </div>
