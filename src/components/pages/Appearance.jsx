@@ -9,10 +9,6 @@ const Appearance = () => {
         localStorage.getItem('notebox-text-size') || 'none'
     );
 
-    const [textColor, setTextColor] = useState(
-        localStorage.getItem('notebox-text-color') || 'none'
-    );
-
     const [font, setFont] = useState(
         localStorage.getItem('notebox-font') || 'none'
     );
@@ -21,65 +17,42 @@ const Appearance = () => {
         localStorage.getItem('notebox-font-style') || 'none'
     );
 
-    const [backgroundColor, setBackgroundColor] = useState(
-        localStorage.getItem('notebox-background') || 'none'
-    );
-
     const [uiStyle, setUiStyle] = useState(
         localStorage.getItem('notebox-ui-style') || 'none'
     );
 
-    const colors = [
-        { name: 'Black', value: '#000000' },
-        { name: 'White', value: '#ffffff' },
-        { name: 'Red', value: '#dc3545' },
-        { name: 'Blue', value: '#0d6efd' },
-        { name: 'Green', value: '#198754' },
-        { name: 'Yellow', value: '#ffc107' },
-        { name: 'Orange', value: '#fd7e14' },
-        { name: 'Purple', value: '#6f42c1' },
-        { name: 'Pink', value: '#d63384' },
-        { name: 'Gray', value: '#6c757d' }
-    ];
-
     useEffect(() => {
 
-        // Save settings
         localStorage.setItem('notebox-text-size', textSize);
-        localStorage.setItem('notebox-text-color', textColor);
         localStorage.setItem('notebox-font', font);
         localStorage.setItem('notebox-font-style', fontStyle);
-        localStorage.setItem('notebox-background', backgroundColor);
         localStorage.setItem('notebox-ui-style', uiStyle);
 
         const root = document.documentElement;
         const body = document.body;
 
-        // GLOBAL FONT SIZE
+        // Remove old color settings
+        root.style.removeProperty('--notebox-text-color');
+        root.style.removeProperty('--notebox-background');
+        root.style.removeProperty('--bs-body-color');
+        root.style.removeProperty('--bs-heading-color');
+        root.style.removeProperty('--bs-secondary-color');
+        root.style.removeProperty('--bs-body-bg');
+        root.style.removeProperty('--bs-secondary-bg');
+        root.style.removeProperty('--bs-tertiary-bg');
+        body.style.removeProperty('background');
+
+        // Font Size
         if (textSize === 'none') {
             root.style.removeProperty('font-size');
         } else {
             root.style.fontSize = textSize;
         }
 
-        // GLOBAL FONT FAMILY
-        body.style.fontFamily =
-            font === 'none' ? '' : font;
+        // Font Family
+        body.style.fontFamily = font === 'none' ? '' : font;
 
-        // GLOBAL TEXT COLOR
-        if (textColor === 'none') {
-            root.style.removeProperty('--notebox-text-color');
-            root.style.removeProperty('--bs-body-color');
-            root.style.removeProperty('--bs-heading-color');
-            root.style.removeProperty('--bs-secondary-color');
-        } else {
-            root.style.setProperty('--notebox-text-color', textColor);
-            root.style.setProperty('--bs-body-color', textColor);
-            root.style.setProperty('--bs-heading-color', textColor);
-            root.style.setProperty('--bs-secondary-color', textColor);
-        }
-
-        // GLOBAL FONT STYLE
+        // Font Style
         body.style.fontWeight =
             fontStyle === 'bold' ? 'bold' : '';
 
@@ -89,34 +62,18 @@ const Appearance = () => {
         body.style.textDecoration =
             fontStyle === 'underline' ? 'underline' : '';
 
-        // GLOBAL BACKGROUND COLOR
-        if (backgroundColor === 'none') {
-            root.style.removeProperty('--notebox-background');
-            root.style.removeProperty('--bs-body-bg');
-            root.style.removeProperty('--bs-secondary-bg');
-            root.style.removeProperty('--bs-tertiary-bg');
-            body.style.removeProperty('background');
-        } else {
-            root.style.setProperty('--notebox-background', backgroundColor);
-            root.style.setProperty('--bs-body-bg', backgroundColor);
-            root.style.setProperty('--bs-secondary-bg', backgroundColor);
-            root.style.setProperty('--bs-tertiary-bg', backgroundColor);
-
-            body.style.background = backgroundColor;
-        }
-
-        // GLOBAL UI STYLE
+        // UI Style
         if (uiStyle === 'none') {
             root.style.removeProperty('--notebox-border-radius');
         } else {
             const radius =
                 uiStyle === 'round' ? '20px' :
-                    uiStyle === 'crisp' ? '0px' : '10px';
+                uiStyle === 'crisp' ? '0px' : '10px';
 
             root.style.setProperty('--notebox-border-radius', radius);
         }
 
-    }, [textSize, textColor, font, fontStyle, backgroundColor, uiStyle]);
+    }, [textSize, font, fontStyle, uiStyle]);
 
     return (
         <div className="container py-4">
@@ -136,8 +93,6 @@ const Appearance = () => {
 
             </div>
 
-            {/* TEXT STYLE */}
-
             <h5 className="fw-bold text-primary mb-3">
                 Text Style
             </h5>
@@ -156,23 +111,6 @@ const Appearance = () => {
                     <option value="16px">Normal</option>
                     <option value="20px">Big</option>
                     <option value="24px">Bigger</option>
-                </select>
-            </div>
-
-            <div className="mb-3">
-                <label className="form-label fw-bold">Color</label>
-
-                <select
-                    className="form-select"
-                    value={textColor}
-                    onChange={(e) => setTextColor(e.target.value)}
-                >
-                    <option value="none">None</option>
-                    {colors.map(color => (
-                        <option key={color.value} value={color.value}>
-                            {color.name}
-                        </option>
-                    ))}
                 </select>
             </div>
 
@@ -216,30 +154,9 @@ const Appearance = () => {
 
             <hr />
 
-            {/* UI STYLE */}
-
             <h5 className="fw-bold text-primary mb-3">
                 UI Style
             </h5>
-
-            <div className="mb-3">
-                <label className="form-label fw-bold">
-                    Background Color
-                </label>
-
-                <select
-                    className="form-select"
-                    value={backgroundColor}
-                    onChange={(e) => setBackgroundColor(e.target.value)}
-                >
-                    <option value="none">None</option>
-                    {colors.map(color => (
-                        <option key={color.value} value={color.value}>
-                            {color.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
 
             <div className="mb-3">
                 <label className="form-label fw-bold">UI Style</label>

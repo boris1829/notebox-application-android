@@ -26,50 +26,153 @@ const PinnedNotes = ({
     return (
         <div className="container py-3">
 
-            <h2 className="fw-bold text-warning mb-3">
-                Pinned Notes
-                <span className="badge bg-warning text-dark ms-2">
-                    {pinnedNotes.length}
-                </span>
-            </h2>
+            {/* HEADER */}
 
-            <SearchBar
-                searchText={searchText}
-                setSearchText={setSearchText}
-                showPinnedOnly={showPinnedOnly}
-                setShowPinnedOnly={setShowPinnedOnly}
-                showUnPinned={showUnPinned}
-                setShowUnPinned={setShowUnPinned}
-            />
+            <div
+                className="rounded-4 p-3 mb-3 shadow-sm"
+                style={{
+                    background: 'linear-gradient(135deg, #78350f, #d97706)',
+                    color: '#fff'
+                }}
+            >
 
-            {filteredPinnedNotes.length > 0 ? (
+                <div className="d-flex justify-content-between align-items-center">
 
-                <div className="row g-3">
+                    <div>
 
-                    {filteredPinnedNotes.map(note => (
+                        <small
+                            className="fw-bold"
+                            style={{
+                                fontSize: '10px',
+                                letterSpacing: '1px',
+                                opacity: 0.8
+                            }}
+                        >
+                            YOUR FAVORITES
+                        </small>
 
-                        <div className="col-12 col-md-6 col-lg-4" key={note.id}>
-                            <NoteCard
-                                note={note}
-                                onView={() => handleViewDetails(note)}
-                                onEdit={handleEdit}
-                                onDelete={handleDelete}
-                                onTogglePin={handleTogglePin}
-                            />
-                        </div>
+                        <h4 className="fw-bold mt-1 mb-1">
+                            Pinned Notes
+                        </h4>
 
-                    ))}
+                        <small className="opacity-75">
+                            Keep important notes close.
+                        </small>
+
+                    </div>
+
+                    <div
+                        className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                        style={{
+                            width: '45px',
+                            height: '45px',
+                            background: 'rgba(255,255,255,0.2)'
+                        }}
+                    >
+                        <i className="bi bi-pin-angle-fill fs-4"></i>
+                    </div>
 
                 </div>
 
+                <div className="mt-2">
+
+                    <span
+                        className="badge rounded-pill bg-white text-dark px-2 py-1"
+                        style={{ fontSize: '11px' }}
+                    >
+                        <i className="bi bi-bookmark-fill me-1"></i>
+                        {pinnedNotes.length} Pinned Notes
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            {/* SEARCH */}
+
+            <div className="mb-3">
+
+                <SearchBar
+                    searchText={searchText}
+                    setSearchText={setSearchText}
+                    showPinnedOnly={showPinnedOnly}
+                    setShowPinnedOnly={setShowPinnedOnly}
+                    showUnPinned={showUnPinned}
+                    setShowUnPinned={setShowUnPinned}
+                />
+
+            </div>
+
+
+            {/* NOTES */}
+
+            {filteredPinnedNotes.length > 0 ? (
+
+                <>
+
+                    <div className="d-flex align-items-center gap-2 mb-2">
+
+                        <i
+                            className="bi bi-bookmark-star-fill"
+                            style={{ color: '#d97706' }}
+                        ></i>
+
+                        <h6 className="fw-bold text-body mb-0">
+                            Your Important Notes
+                        </h6>
+
+                    </div>
+
+                    <div className="row g-2">
+
+                        {filteredPinnedNotes.map(note => (
+
+                            <div
+                                className="col-12 col-md-6 col-lg-4"
+                                key={note.id}
+                            >
+
+                                <NoteCard
+                                    note={note}
+                                    onView={() => handleViewDetails(note)}
+                                    onEdit={handleEdit}
+                                    onDelete={handleDelete}
+                                    onTogglePin={handleTogglePin}
+                                />
+
+                            </div>
+
+                        ))}
+
+                    </div>
+
+                </>
+
             ) : (
 
-                <div className="text-center bg-body-tertiary text-body p-5 rounded shadow-sm">
-                    <i className="bi bi-pin-angle display-4 text-warning"></i>
-                    <h5 className="mt-3 fw-bold">No Pinned Notes</h5>
-                    <p className="text-body-secondary">
-                        You haven't pinned any notes yet.
-                    </p>
+                <div className="text-center py-4">
+
+                    <div
+                        className="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-2"
+                        style={{
+                            width: '60px',
+                            height: '60px',
+                            background: '#fef3c7',
+                            color: '#d97706'
+                        }}
+                    >
+                        <i className="bi bi-pin-angle fs-2"></i>
+                    </div>
+
+                    <h6 className="fw-bold text-body mb-1">
+                        No Pinned Notes
+                    </h6>
+
+                    <small className="text-secondary">
+                        Pin your important notes to find them here.
+                    </small>
+
                 </div>
 
             )}

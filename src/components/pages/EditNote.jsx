@@ -9,45 +9,35 @@ const EditNote = ({
 }) => {
 
     return (
-        <div className="container home-container">
+        <div className="container py-2">
 
-            <div className="home-heading d-flex justify-content-between align-items-center">
+            <div className="d-flex align-items-center gap-2 mb-2">
 
-                <div>
-                    <p className="tagline">UPDATE YOUR NOTES</p>
-
-                    <h1 className="text-body">
-                        Refine your <span>thoughts.</span>
-                    </h1>
-
-                    <p className="subtitle text-body-secondary">
-                        Make changes to your note and keep your ideas up to date.
-                    </p>
+                <div
+                    className="d-flex align-items-center justify-content-center rounded-3"
+                    style={{
+                        width: '36px',
+                        height: '36px',
+                        background: '#ede9fe',
+                        color: '#6366f1'
+                    }}
+                >
+                    <i className="bi bi-pencil-square"></i>
                 </div>
 
-                <div className="home-icon">
-                    <i className="bi bi-pencil-square"></i>
+                <div>
+                    <h5 className="fw-bold mb-0" style={{ color: '#1e293b' }}>
+                        Edit Note
+                    </h5>
+
+                    <small className="text-secondary">
+                        Update your thoughts
+                    </small>
                 </div>
 
             </div>
 
-            <div className="create-note-card bg-body text-body">
-
-                <div className="d-flex align-items-center mb-3">
-
-                    <div className="pen-icon">
-                        <i className="bi bi-pencil"></i>
-                    </div>
-
-                    <div className="ms-3">
-                        <h5 className="mb-0">Edit Your Note</h5>
-
-                        <small className="text-body-secondary fw-bold">
-                            What would you like to update?
-                        </small>
-                    </div>
-
-                </div>
+            <div className="bg-white rounded-3 shadow-sm p-2">
 
                 <NoteForm
                     editingNote={editingNote}

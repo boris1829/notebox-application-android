@@ -1,57 +1,145 @@
 import React from 'react';
 
 const AppInfo = ({ updateInfo }) => {
+
+    const getUpdateStatus = () => {
+        switch (updateInfo.status) {
+            case 'checking':
+                return {
+                    text: 'Checking for updates...',
+                    icon: 'bi-arrow-repeat',
+                    color: 'text-primary'
+                };
+
+            case 'available':
+                return {
+                    text: `Update Available - Version ${updateInfo.version}`,
+                    icon: 'bi-cloud-download',
+                    color: 'text-success'
+                };
+
+            case 'uptodate':
+                return {
+                    text: 'Your app is up to date.',
+                    icon: 'bi-check-circle-fill',
+                    color: 'text-success'
+                };
+
+            case 'error':
+                return {
+                    text: 'Unable to check for updates.',
+                    icon: 'bi-exclamation-circle',
+                    color: 'text-danger'
+                };
+
+            default:
+                return {
+                    text: 'Check for latest updates.',
+                    icon: 'bi-info-circle',
+                    color: 'text-secondary'
+                };
+        }
+    };
+
+    const status = getUpdateStatus();
+
     return (
         <div className="container py-4">
 
-            <div className="text-center mb-4">
-                <i className="bi bi-journal-richtext display-3 text-primary"></i>
-                <h2 className="fw-bold mt-2 text-body">NoteBox</h2>
-                <p className="text-body-secondary mb-1">Version 1.2</p>
+            {/* APP HEADER */}
+
+            <div className="text-center mb-5">
+
+                <div
+                    className="rounded-4 d-inline-flex align-items-center justify-content-center mb-3"
+                    style={{
+                        width: '85px',
+                        height: '85px',
+                        background: 'linear-gradient(135deg, #6366f1, #a855f7)',
+                        color: 'white'
+                    }}
+                >
+                    <i className="bi bi-journal-richtext display-5"></i>
+                </div>
+
+                <h2 className="fw-bold text-body mb-1">
+                    NOTEBOX
+                </h2>
+
+                <p className="text-secondary mb-1">
+                    Your Personal Notes App
+                </p>
+
+                <span className="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">
+                    Version 1.2
+                </span>
+
             </div>
 
+            {/* TECHNOLOGIES */}
+
             <div className="mb-4">
+
                 <h6 className="fw-bold text-body mb-3">
-                    <i className="bi bi-code-slash me-2 text-primary"></i>
+                    <i className="bi bi-code-slash text-primary me-2"></i>
                     Technologies Used
                 </h6>
 
-                <div className="d-flex flex-wrap gap-2">
-                    <span className="badge bg-primary p-2">React.js</span>
-                    <span className="badge bg-secondary p-2">JavaScript</span>
-                    <span className="badge bg-success p-2">Bootstrap</span>
-                    <span className="badge bg-dark p-2">Capacitor</span>
-                    <span className="badge bg-info p-2">Local Storage</span>
+                <div className="d-flex flex-column gap-3">
+
+                    <div className="d-flex align-items-center gap-3">
+                        <i className="bi bi-filetype-js fs-5 text-warning"></i>
+                        <span className="text-body">React.js</span>
+                    </div>
+
+                    <div className="d-flex align-items-center gap-3">
+                        <i className="bi bi-braces fs-5 text-warning"></i>
+                        <span className="text-body">JavaScript</span>
+                    </div>
+
+                    <div className="d-flex align-items-center gap-3">
+                        <i className="bi bi-bootstrap fs-5 text-primary"></i>
+                        <span className="text-body">Bootstrap</span>
+                    </div>
+
+                    <div className="d-flex align-items-center gap-3">
+                        <i className="bi bi-phone fs-5 text-success"></i>
+                        <span className="text-body">Capacitor</span>
+                    </div>
+
+                    <div className="d-flex align-items-center gap-3">
+                        <i className="bi bi-database fs-5 text-info"></i>
+                        <span className="text-body">Local Storage</span>
+                    </div>
+
                 </div>
+
             </div>
 
-            <hr />
+            <hr className="my-4" />
 
-            <div className="mb-3">
-                <h6 className="fw-bold text-body mb-2">
-                    <i className="bi bi-arrow-repeat me-2 text-primary"></i>
+            {/* UPDATE STATUS */}
+
+            <div>
+
+                <h6 className="fw-bold text-body mb-3">
+                    <i className="bi bi-arrow-repeat text-primary me-2"></i>
                     Update Status
                 </h6>
 
-                {updateInfo.status === 'checking' &&
-                    <span>Checking for updates...</span>}
-
-                {updateInfo.status === 'available' &&
-                    <span>Update Available — Version {updateInfo.version}</span>}
-
-                {updateInfo.status === 'uptodate' &&
-                    <span>Your app is up to date.</span>}
-
-                {updateInfo.status === 'error' &&
-                    <span>Unable to check for updates.</span>}
+                <div className={`d-flex align-items-center gap-2 ${status.color}`}>
+                    <i className={`bi ${status.icon}`}></i>
+                    <span>{status.text}</span>
+                </div>
 
                 <button
-                    className="btn btn-outline-primary btn-sm d-block mt-3"
+                    className="btn btn-outline-primary btn-sm rounded-pill mt-3 px-3"
                     onClick={() => window.noteboxCheckUpdate?.()}
                 >
                     <i className="bi bi-arrow-clockwise me-2"></i>
                     Check for Updates
                 </button>
+
             </div>
 
         </div>

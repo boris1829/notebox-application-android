@@ -3,6 +3,7 @@
 ========================================= */
 
 /* ROOT */
+
 html,
 body,
 #root {
@@ -12,39 +13,43 @@ body,
     margin: 0;
 }
 
-/* GLOBAL SCROLL */
-html,
-body {
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
+/* =========================================
+   GLOBAL BACKGROUND
+========================================= */
+
+html {
+    background: #f8fcfb !important;
 }
 
 body {
     position: relative;
     min-height: 100vh;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
+
     font-family: Arial, sans-serif;
-    background: linear-gradient(
-        135deg,
-        #c5b4d6 0%,
-        #f3e8ff 25%,
-        #dbeafe 50%,
-        #f3e8ff 75%,
-        #c5b4d6 100%
-    );
-    background-attachment: fixed;
+
+    background: #F1F5F9 !important;
+    background-attachment: fixed !important;
+    background-size: cover;
+    background-repeat: no-repeat;
 }
 
 #root {
     overflow: visible !important;
+    min-height: 100vh;
+    background: transparent !important;
 }
 
 main {
     height: auto !important;
-    min-height: 100vh;
+    min-height: 0;
     overflow: visible !important;
     padding-bottom: 90px !important;
+    background: transparent !important;
 }
 
 /* =========================================
@@ -53,14 +58,19 @@ main {
 
 html {
     --notebox-border-radius: 12px;
+
+    --bs-body-color: #29263f;
+    --bs-heading-color: #29263f;
 }
 
 /* FONT SIZE */
+
 html {
     font-size: inherit;
 }
 
 /* FONT FAMILY */
+
 body,
 button,
 input,
@@ -70,8 +80,9 @@ select {
 }
 
 /* TEXT COLOR */
+
 body {
-    color: var(--notebox-text-color, var(--bs-body-color));
+    color: #29263f;
 }
 
 body h1,
@@ -86,25 +97,7 @@ body small,
 body li,
 body td,
 body th {
-    color: var(--notebox-text-color, inherit);
-}
-
-/* BOOTSTRAP TEXT COLORS */
-html {
-    --bs-body-color: var(--notebox-text-color, #212529);
-    --bs-heading-color: var(--notebox-text-color, #212529);
-}
-
-/* BACKGROUND COLOR */
-html[style*="--notebox-background"] {
-    --bs-body-bg: var(--notebox-background) !important;
-    --bs-tertiary-bg: var(--notebox-background) !important;
-    --bs-secondary-bg: var(--notebox-background) !important;
-}
-
-html[style*="--notebox-background"] body {
-    background: var(--notebox-background) !important;
-    background-image: none !important;
+    color: inherit;
 }
 
 /* =========================================
@@ -177,7 +170,7 @@ html[style*="--notebox-background"] body {
 ========================================= */
 
 .create-note-card {
-    background-color: whitesmoke;
+    background-color: #ffffff;
     border: 1px solid #eae8f0;
     border-radius: 15px;
     padding: 18px;
@@ -202,11 +195,12 @@ html[style*="--notebox-background"] body {
 }
 
 .create-note-card small {
-    color: #aaa7b2;
+    color: #777383;
     font-size: 11px;
 }
 
 /* INPUT FIELDS */
+
 .note-title-input,
 .note-content-input {
     border: 1px solid #e7e5ec;
@@ -232,6 +226,7 @@ html[style*="--notebox-background"] body {
 }
 
 /* ADD NOTE BUTTON */
+
 .add-note-btn {
     background-color: #7864d2;
     color: white;
@@ -247,67 +242,10 @@ html[style*="--notebox-background"] body {
 }
 
 /* NOTE CONTENT */
+
 .note-content {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-}
-
-/* =========================================
-   LIGHT THEME
-========================================= */
-
-html[data-bs-theme="light"] body {
-    background: var(
-        --notebox-background,
-        linear-gradient(
-            135deg,
-            #c5b4d6 0%,
-            #f3e8ff 25%,
-            #dbeafe 50%,
-            #f3e8ff 75%,
-            #c5b4d6 100%
-        )
-    ) !important;
-    background-attachment: fixed !important;
-}
-
-/* =========================================
-   DARK THEME
-========================================= */
-
-html[data-bs-theme="dark"] body {
-    background: var(--notebox-background, #121212) !important;
-    color: var(--notebox-text-color, #f8f9fa);
-}
-
-html[data-bs-theme="dark"] .search-page-title {
-    color: #ffffff !important;
-}
-
-html[data-bs-theme="dark"] .search-page-description {
-    color: #adb5bd !important;
-}
-
-html[data-bs-theme="dark"] .tagline {
-    color: #b8a7ff;
-}
-
-html[data-bs-theme="dark"] .home-heading h1 {
-    color: #ffffff;
-}
-
-html[data-bs-theme="dark"] .home-heading h1 span {
-    color: #a99aff;
-}
-
-html[data-bs-theme="dark"] .home-icon {
-    background-color: #343047;
-    color: #b8a7ff;
-}
-
-html[data-bs-theme="dark"] .pen-icon {
-    background-color: #343047;
-    color: #b8a7ff;
 }
 
 /* =========================================

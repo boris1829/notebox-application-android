@@ -20,15 +20,58 @@ const ViewNotes = ({
 }) => {
 
     return (
-        <>
-            <div className="pt-3 mb-1">
+        <div className="container py-3">
 
-                <div className="d-flex align-items-center gap-2 flex-wrap mb-4">
+            {/* PAGE HEADER */}
+
+            <div className="mb-3">
+
+                <div className="d-flex justify-content-between align-items-center mb-2">
+
+                    <div>
+                        <small
+                            className="fw-bold"
+                            style={{
+                                color: '#6366f1',
+                                fontSize: '10px',
+                                letterSpacing: '1px'
+                            }}
+                        >
+                            YOUR COLLECTION
+                        </small>
+
+                        <h4 className="fw-bold mb-0" style={{ color: '#1e293b' }}>
+                            My Notes
+                        </h4>
+
+                        <small className="text-secondary">
+                            All your thoughts in one place.
+                        </small>
+                    </div>
+
+                    <div
+                        className="rounded-3 d-flex align-items-center justify-content-center"
+                        style={{
+                            width: '40px',
+                            height: '40px',
+                            background: '#dbeafe',
+                            color: '#2563eb'
+                        }}
+                    >
+                        <i className="bi bi-journals fs-5"></i>
+                    </div>
+
+                </div>
+
+
+                {/* FILTER TABS */}
+
+                <div className="d-flex gap-2 p-1 rounded-3 bg-body-tertiary">
 
                     <button
-                        className={`btn rounded-pill px-4 py-2 fw-semibold ${!showPinnedOnly && !showUnPinned
-                                ? 'btn-primary shadow-sm'
-                                : 'btn-outline-primary'
+                        className={`btn btn-sm flex-fill rounded-3 fw-semibold ${!showPinnedOnly && !showUnPinned
+                            ? 'btn-primary shadow-sm'
+                            : 'btn-transparent text-secondary'
                             }`}
                         onClick={() => {
                             setPage('view');
@@ -37,58 +80,61 @@ const ViewNotes = ({
                             setShowUnPinned(false);
                         }}
                     >
-                        <i className="bi bi-journal-text me-2"></i>
-                        All ({notes.length})
+                        All <span className="ms-1">{notes.length}</span>
                     </button>
 
                     <button
-                        className={`btn rounded-pill px-4 py-2 fw-semibold ${showPinnedOnly
-                                ? 'btn-warning shadow-sm text-dark'
-                                : 'btn-outline-warning'
+                        className={`btn btn-sm flex-fill rounded-3 fw-semibold ${showPinnedOnly
+                            ? 'btn-warning shadow-sm text-dark'
+                            : 'btn-transparent text-secondary'
                             }`}
                         onClick={() => {
                             setShowPinnedOnly(true);
                             setShowUnPinned(false);
                         }}
                     >
-                        <i className="bi bi-pin-angle-fill me-2"></i>
-                        Pinned ({notes.filter(note => note.pinned).length})
+                        <i className="bi bi-pin-angle-fill me-1"></i>
+                        {notes.filter(note => note.pinned).length}
                     </button>
 
                     <button
-                        className={`btn rounded-pill px-4 py-2 fw-semibold ${showUnPinned
-                                ? 'btn-secondary shadow-sm'
-                                : 'btn-outline-secondary'
+                        className={`btn btn-sm flex-fill rounded-3 fw-semibold ${showUnPinned
+                            ? 'btn-secondary shadow-sm'
+                            : 'btn-transparent text-secondary'
                             }`}
                         onClick={() => {
                             setShowPinnedOnly(false);
                             setShowUnPinned(true);
                         }}
                     >
-                        <i className="bi bi-pin me-2"></i>
-                        Unpinned ({notes.filter(note => !note.pinned).length})
+                        <i className="bi bi-pin me-1"></i>
+                        {notes.filter(note => !note.pinned).length}
                     </button>
 
                 </div>
 
-                <h1 className="fw-bold text-body">
-                    Your Notes
-                </h1>
-
             </div>
 
-            <SearchBar
-                searchText={searchText}
-                setSearchText={setSearchText}
-                showPinnedOnly={showPinnedOnly}
-                setShowPinnedOnly={setShowPinnedOnly}
-                showUnPinned={showUnPinned}
-                setShowUnPinned={setShowUnPinned}
-            />
+
+            {/* SEARCH */}
+
+            <div className="mb-3">
+                <SearchBar
+                    searchText={searchText}
+                    setSearchText={setSearchText}
+                    showPinnedOnly={showPinnedOnly}
+                    setShowPinnedOnly={setShowPinnedOnly}
+                    showUnPinned={showUnPinned}
+                    setShowUnPinned={setShowUnPinned}
+                />
+            </div>
+
+
+            {/* NOTES LIST */}
 
             {filteredNotes.length > 0 ? (
 
-                <div className="row g-3">
+                <div className="row g-2">
 
                     {filteredNotes.map(note => (
 
@@ -96,6 +142,7 @@ const ViewNotes = ({
                             className="col-12 col-md-6 col-lg-4"
                             key={note.id}
                         >
+
                             <NoteCard
                                 note={note}
                                 onView={() => handleViewDetails(note)}
@@ -103,6 +150,7 @@ const ViewNotes = ({
                                 onDelete={handleDelete}
                                 onTogglePin={handleTogglePin}
                             />
+
                         </div>
 
                     ))}
@@ -111,23 +159,33 @@ const ViewNotes = ({
 
             ) : (
 
-                <div className="text-center bg-body-tertiary text-body p-5 rounded shadow-sm">
+                <div className="text-center py-4">
 
-                    <i className="bi bi-journal-x display-4 text-purple"></i>
+                    <div
+                        className="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-2"
+                        style={{
+                            width: '60px',
+                            height: '60px',
+                            background: '#e0e7ff',
+                            color: '#4f46e5'
+                        }}
+                    >
+                        <i className="bi bi-journal-x fs-2"></i>
+                    </div>
 
-                    <h5 className="mt-3 fw-bold">
+                    <h6 className="fw-bold text-body mb-1">
                         No Notes Found
-                    </h5>
+                    </h6>
 
-                    <p className="text-body-secondary">
+                    <small className="text-secondary">
                         No matching notes available.
-                    </p>
+                    </small>
 
                 </div>
 
             )}
 
-        </>
+        </div>
     );
 };
 

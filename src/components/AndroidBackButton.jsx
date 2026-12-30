@@ -17,6 +17,14 @@ const AndroidBackButton = () => {
                 'backButton',
                 ({ canGoBack }) => {
 
+                    const backEvent = new CustomEvent('notebox-android-back', {
+                        cancelable: true
+                    });
+
+                    window.dispatchEvent(backEvent);
+
+                    if (backEvent.defaultPrevented) return;
+
                     if (location.pathname !== '/') {
 
                         if (canGoBack) {
