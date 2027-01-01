@@ -3,40 +3,45 @@ import React from 'react';
 const ExternalSavePrompt = ({ onYes, onNo }) => {
 
     return (
-        <div
-            className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
-            style={{
-                backgroundColor: 'rgba(0,0,0,0.6)',
-                zIndex: 9999
-            }}
-        >
-            <div className="card shadow p-4 mx-3" style={{ maxWidth: '350px' }}>
+        <div className="external-save-overlay">
 
-                <h5 className="mb-3">Save External Note?</h5>
+            <div className="external-save-modal">
 
-                <p className="text-muted">
+                <div className="external-save-icon">
+                    <i className="bi bi-file-earmark-text"></i>
+                </div>
+
+                <h5 className="external-save-title">
+                    Save External Note?
+                </h5>
+
+                <p className="external-save-description">
                     Do you want to save this TXT file to your NoteBox folder?
                 </p>
 
-                <div className="d-flex justify-content-end gap-2">
+                <div className="external-save-actions">
 
                     <button
-                        className="btn btn-outline-secondary"
+                        type="button"
+                        className="external-save-no"
                         onClick={onNo}
                     >
                         No
                     </button>
 
                     <button
-                        className="btn btn-primary"
+                        type="button"
+                        className="external-save-yes"
                         onClick={onYes}
                     >
-                        Yes
+                        <i className="bi bi-check2"></i>
+                        Yes, Save
                     </button>
 
                 </div>
 
             </div>
+
         </div>
     );
 };

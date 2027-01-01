@@ -8,45 +8,56 @@ const EditNote = ({
     setPage
 }) => {
 
+    const handleBack = () => {
+        setEditingNote(null);
+        setPage('view');
+    };
+
     return (
-        <div className="container py-2">
+        <div className="edit-note-container">
 
-            <div className="d-flex align-items-center gap-2 mb-2">
+            {/* HEADER */}
 
-                <div
-                    className="d-flex align-items-center justify-content-center rounded-3"
-                    style={{
-                        width: '36px',
-                        height: '36px',
-                        background: '#ede9fe',
-                        color: '#6366f1'
-                    }}
+            <div className="edit-note-header">
+
+                <button
+                    type="button"
+                    className="page-back-button"
+                    onClick={handleBack}
+                    aria-label="Go Back"
                 >
+                    <i className="bi bi-arrow-left"></i>
+                </button>
+
+                <div className="edit-note-icon">
                     <i className="bi bi-pencil-square"></i>
                 </div>
 
-                <div>
-                    <h5 className="fw-bold mb-0" style={{ color: '#1e293b' }}>
-                        Edit Note
-                    </h5>
+                <div className="edit-note-heading">
 
-                    <small className="text-secondary">
-                        Update your thoughts
+                    <h5>Edit Note</h5>
+
+                    <small>
+                        Update your note
                     </small>
+
                 </div>
 
             </div>
 
-            <div className="bg-white rounded-3 shadow-sm p-2">
+            {/* NOTE FORM */}
 
-                <NoteForm
-                    editingNote={editingNote}
-                    onSave={handleSave}
-                    onCancel={() => {
-                        setEditingNote(null);
-                        setPage('view');
-                    }}
-                />
+            <div className="edit-note-card">
+
+                <div className="edit-note-card-body">
+
+                    <NoteForm
+                        editingNote={editingNote}
+                        onSave={handleSave}
+                        onCancel={handleBack}
+                    />
+
+                </div>
 
             </div>
 

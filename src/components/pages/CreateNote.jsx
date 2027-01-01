@@ -8,54 +8,79 @@ const CreateNote = ({
     setPage
 }) => {
 
+    const handleBack = () => {
+        if (editingNote) {
+            setEditingNote(null);
+            setPage('view');
+        } else {
+            setPage('home');
+        }
+    };
+
     return (
-        <div className="container py-2">
+        <div className="create-note-container">
 
-            {/* COMPACT HEADER */}
+            {/* EDITOR HEADER */}
 
-            <div className="d-flex align-items-center gap-2 mb-2">
+            <div className="create-note-header">
 
-                <div
-                    className="d-flex align-items-center justify-content-center rounded-3"
-                    style={{
-                        width: '36px',
-                        height: '36px',
-                        background: '#ede9fe',
-                        color: '#6366f1'
-                    }}
-                >
-                    <i className={`bi ${editingNote ? 'bi-pencil-square' : 'bi-journal-plus'}`}></i>
+                <div className="create-header-left">
+
+                    <button
+                        type="button"
+                        className="page-back-button"
+                        onClick={handleBack}
+                        aria-label="Go Back"
+                    >
+                        <i className="bi bi-arrow-left"></i>
+                    </button>
+
+                    <div className="create-note-icon">
+                        <i className={`bi ${editingNote
+                                ? 'bi-pencil-square'
+                                : 'bi-journal-plus'
+                            }`}></i>
+                    </div>
+
+                    <div className="create-note-heading">
+
+                        <h5>
+                            {editingNote ? 'Edit Note' : 'New Note'}
+                        </h5>
+
+                        <small>
+                            {editingNote
+                                ? 'Make changes to your note'
+                                : 'Write down your thoughts'}
+                        </small>
+
+                    </div>
+
                 </div>
 
-                <div>
-                    <h5 className="fw-bold mb-0" style={{ color: '#1e293b' }}>
-                        {editingNote ? 'Edit Note' : 'Create Note'}
-                    </h5>
-
-                    <small className="text-secondary">
-                        {editingNote
-                            ? 'Update your thoughts'
-                            : 'Save your thoughts and ideas'}
-                    </small>
-                </div>
+                <span className="create-editor-badge">
+                    <i className="bi bi-pencil"></i>
+                    Editor
+                </span>
 
             </div>
 
+            {/* NOTE EDITOR */}
 
-            {/* NOTE FORM */}
+            <div className="create-note-card">
 
-            <div
-                className="bg-white rounded-3 shadow-sm p-2"
-            >
+                <div className="create-note-card-body">
 
-                <NoteForm
-                    editingNote={editingNote}
-                    onSave={handleSave}
-                    onCancel={() => {
-                        setEditingNote(null);
-                        setPage('view');
-                    }}
-                />
+                    <NoteForm
+                        editingNote={editingNote}
+                        onSave={handleSave}
+                        onCancel={() => {
+                            setEditingNote(null);
+                            setPage('view');
+                        }}
+                    />
+
+                </div>
 
             </div>
 

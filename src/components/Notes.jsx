@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { registerPlugin, Capacitor } from '@capacitor/core';
+
 import Header from './Header';
-import NoteForm from './NoteForm';
-import NoteCard from './NoteCard';
-import SearchBar from './SearchBar';
+import Sidebar from './SideBar';
 
 import { loadNotes, saveNotes } from '../utils/storage';
 import { toast } from 'react-toastify';
+
 import Home from './pages/Home';
 import ViewNotes from './pages/ViewNotes';
 import CreateNote from './pages/CreateNote';
@@ -18,50 +18,114 @@ import AppInfo from './pages/AppInfo';
 import PinnedNotes from './pages/PinnedNotes';
 import EditNote from './pages/EditNote';
 import NoteDetails from './pages/NoteDetails';
+
 import ExternalSavePrompt from './ExternalSavePrompt';
 
 const FolderAccess = registerPlugin('FolderAccess');
 
 const Notes = () => {
+
   const navigate = useNavigate();
   const location = useLocation();
+
   const incomingFileHandled = useRef(false);
+
   const [page, setPage] = useState(() => {
     const path = location.pathname;
+
     if (path === '/view/details') return 'details';
     if (path === '/edit') return 'create';
     if (path === '/' || path === '/home') return 'home';
+
     return path.replace('/', '') || 'home';
   });
+
   const [selectedNote, setSelectedNote] = useState(null);
   const [notes, setNotes] = useState(loadNotes);
+
   const [searchText, setSearchText] = useState('');
   const [editingNote, setEditingNote] = useState(null);
+
   const [showPinnedOnly, setShowPinnedOnly] = useState(false);
   const [showUnPinned, setShowUnPinned] = useState(false);
+
   const [searchShowPinnedOnly, setSearchShowPinnedOnly] = useState(false);
   const [searchShowUnPinned, setSearchShowUnPinned] = useState(false);
-  const [theme, setTheme] = useState(
-    localStorage.getItem('notebox-theme') || 'light'
-  );
+
   const [selectedFolder, setSelectedFolder] = useState(
     localStorage.getItem('notebox-folder') || ''
   );
+
+  const [selectedFolderPath, setSelectedFolderPath] = useState(
+    localStorage.getItem('notebox-folder-path') || ''
+  );
+
   const [updateInfo, setUpdateInfo] = useState({
     status: 'checking',
     version: ''
   });
+
   const [showExternalSavePrompt, setShowExternalSavePrompt] = useState(false);
   const [externalNoteToSave, setExternalNoteToSave] = useState(null);
   const [pendingPage, setPendingPage] = useState(null);
+  const [showSidebar, setShowSidebar] = useState(false);
+
+  // DEFAULT NOTebox FOLDER SETUP
 
   useEffect(() => {
+
+    const setupDefaultFolder = async () => {
+
+      if (!Capacitor.isNativePlatform()) return;
+
+      const existingFolder = localStorage.getItem('notebox-folder');
+
+      if (existingFolder) return;
+
+      try {
+
+        const result = await FolderAccess.chooseDefaultFolder();
+
+        if (result.uri) {
+
+          setSelectedFolder(result.uri);
+          setSelectedFolderPath(result.path || '');
+
+          localStorage.setItem('notebox-folder', result.uri);
+          localStorage.setItem(
+            'notebox-folder-path',
+            result.path || ''
+          );
+
+          toast.success('NoteBox storage folder is ready!');
+
+        }
+
+      } catch (error) {
+
+        console.log('Default folder setup:', error);
+
+      }
+
+    };
+
+    setupDefaultFolder();
+
+  }, []);
+
+
+  // Import TXT Files
+
+  useEffect(() => {
+
     const importTextFiles = async () => {
+
       if (!selectedFolder || !Capacitor.isNativePlatform()) {
         return;
       }
 
       try {
+
         const result = await FolderAccess.readTextFiles({
           folderUri: selectedFolder
         });
@@ -71,13 +135,21 @@ const Notes = () => {
         if (files.length === 0) return;
 
         setNotes(oldNotes => {
-          const folderUris = new Set(files.map(file => file.uri));
+
+          const folderUris = new Set(
+            files.map(file => file.uri)
+          );
+
           const updatedNotes = oldNotes.filter(note =>
             note.sourceUri && folderUris.has(note.sourceUri)
           );
 
           files.forEach((file, index) => {
-            const title = file.name.replace(/\.txt$/i, '').trim();
+
+            const title = file.name
+              .replace(/\.txt$/i, '')
+              .trim();
+
             const lines = file.content.split(/\r?\n/);
 
             const exportedTitle = lines[0]?.trim() || '';
@@ -113,13 +185,16 @@ const Notes = () => {
                 : file.content;
 
             if (existingIndex !== -1) {
+
               updatedNotes[existingIndex] = {
                 ...updatedNotes[existingIndex],
                 content,
                 sourceUri: file.uri,
                 updatedAt: new Date().toISOString()
               };
+
             } else {
+
               const now = new Date().toISOString();
 
               updatedNotes.unshift({
@@ -131,23 +206,33 @@ const Notes = () => {
                 updatedAt: now,
                 sourceUri: file.uri
               });
+
             }
+
           });
 
           return updatedNotes;
+
         });
 
       } catch (error) {
+
         console.error('TXT Import Error:', error);
         toast.error('Unable to import TXT files');
+
       }
+
     };
 
     importTextFiles();
+
   }, [selectedFolder]);
 
+
   // App Update Status Listener
+
   useEffect(() => {
+
     const handleUpdateStatus = (event) => {
       setUpdateInfo(event.detail);
     };
@@ -167,90 +252,130 @@ const Notes = () => {
         handleUpdateStatus
       );
     };
+
   }, []);
 
+
+  // CHOOSE FOLDER
+
   const handleChooseFolder = async () => {
+
     try {
+
       if (!Capacitor.isNativePlatform()) {
-        toast.info('Folder selection is available in Android App only.');
+        toast.warning('Folder selection is available in Android app');
         return;
       }
+
       const result = await FolderAccess.chooseFolder();
 
       if (result.uri) {
+
         setSelectedFolder(result.uri);
+        setSelectedFolderPath(result.path || '');
+
         localStorage.setItem('notebox-folder', result.uri);
+
+        localStorage.setItem(
+          'notebox-folder-path',
+          result.path || ''
+        );
+
         toast.success('Folder Selected Successfully!');
+
       }
+
     } catch (error) {
+
       console.log('Folder selection:', error);
+
     }
+
   };
 
-  // Theme Effects
-  useEffect(() => {
-    document.documentElement.setAttribute('data-bs-theme', theme);
-    localStorage.setItem('notebox-theme', theme);
-  }, [theme]);
 
-  // Reset scroll position when page changes
+  // Reset Scroll Position
+
   useEffect(() => {
+
     window.scrollTo({
       top: 0,
       left: 0,
       behavior: 'instant'
     });
+
   }, [location.pathname]);
 
-  // Sync page with URL navigation
+
+  // Sync Page With URL
+
   useEffect(() => {
+
     const path = location.pathname;
 
     if (path === '/view/details') {
       setPage('details');
+
     } else if (path === '/view') {
       setPage('view');
       setSelectedNote(null);
+
     } else if (path === '/pinned') {
       setPage('pinned');
       setSelectedNote(null);
+
     } else if (path === '/search') {
       setPage('search');
+
     } else if (path === '/settings') {
       setPage('settings');
+
     } else if (path === '/info') {
       setPage('info');
+
     } else if (path === '/create' || path === '/edit') {
       setPage('create');
       setSelectedNote(null);
+
     } else if (path === '/' || path === '/home') {
       setPage('home');
       setSelectedNote(null);
     }
+
   }, [location.pathname]);
 
-  //Page Navigation
+
+  // Page Navigation
+
   const handlePageChange = (p) => {
 
-    // External TXT file exit confirmation
     if (selectedNote?.isExternal) {
+
       setExternalNoteToSave(selectedNote);
       setPendingPage(p);
       setShowExternalSavePrompt(true);
+
       return;
     }
 
     setPage(p);
+
     navigate(p === 'home' ? '/' : `/${p}`);
+
     setSelectedNote(null);
     setSearchText('');
+
     setShowPinnedOnly(false);
     setShowUnPinned(false);
 
     if (p === 'view' || p === 'pinned' || p === 'home') {
       setEditingNote(null);
     }
+
   };
+
+
+  // Android Back Button
 
   useEffect(() => {
 
@@ -263,6 +388,7 @@ const Notes = () => {
         setExternalNoteToSave(selectedNote);
         setPendingPage('view');
         setShowExternalSavePrompt(true);
+
       }
 
     };
@@ -273,13 +399,18 @@ const Notes = () => {
     );
 
     return () => {
+
       window.removeEventListener(
         'notebox-android-back',
         handleAndroidBack
       );
+
     };
 
   }, [selectedNote, page]);
+
+
+  // External Note Save - Yes
 
   const handleExternalSaveYes = async () => {
 
@@ -296,7 +427,6 @@ const Notes = () => {
 
       let fileName = `${externalNoteToSave.title}.txt`;
 
-      // Check duplicate filename
       const fileExists = (name) =>
         (result.files || []).some(
           file => file.name.toLowerCase() === name.toLowerCase()
@@ -319,6 +449,7 @@ const Notes = () => {
           toast.warning('File already exists. Please provide another name.');
           return;
         }
+
       }
 
       await FolderAccess.saveTextFile({
@@ -351,8 +482,15 @@ const Notes = () => {
       setSelectedNote(null);
 
       if (pendingPage) {
+
         setPage(pendingPage);
-        navigate(pendingPage === 'home' ? '/' : `/${pendingPage}`);
+
+        navigate(
+          pendingPage === 'home'
+            ? '/'
+            : `/${pendingPage}`
+        );
+
       }
 
       setPendingPage(null);
@@ -360,76 +498,116 @@ const Notes = () => {
       toast.success('Note saved successfully!');
 
     } catch (error) {
+
       console.error('External Note Save Error:', error);
       toast.error('Unable to save note');
+
     }
+
   };
 
+
+  // External Note Save - No
+
   const handleExternalSaveNo = () => {
+
     setShowExternalSavePrompt(false);
     setExternalNoteToSave(null);
     setSelectedNote(null);
 
     if (pendingPage) {
+
       setPage(pendingPage);
-      navigate(pendingPage === 'home' ? '/' : `/${pendingPage}`);
+
+      navigate(
+        pendingPage === 'home'
+          ? '/'
+          : `/${pendingPage}`
+      );
+
     }
 
     setPendingPage(null);
+
   };
 
-  // Save notes in Local Storage
+
+  // Save Notes In Local Storage
+
   useEffect(() => {
+
     saveNotes(notes);
+
   }, [notes]);
 
+
+  // Export Note As TXT
+
   const saveNoteAsText = async (note) => {
+
     try {
+
       if (!Capacitor.isNativePlatform()) return;
-      if (!selectedFolder) {
-        toast.info('Note saved. Choose a folder to export as TXT.');
-        return;
-      }
-      // Use Note Title as File Name
+
+      if (!selectedFolder) return;
+
       const safeTitle = note.title
         .replace(/[\\/:*?"<>|]/g, '_')
         .trim();
+
       const fileName = `${safeTitle}.txt`;
 
-      // Title at top and content below
       const content = `${note.title}\n\n${note.content}`;
+
       const result = await FolderAccess.saveTextFile({
         folderUri: selectedFolder,
         fileName,
         content
       });
-      if (result.success) {
-        toast.success('TXT File Saved Successfully!');
+
+      if (!result.success) {
+        console.error('TXT Export Failed');
       }
+
     } catch (error) {
+
       console.error('TXT Export Error:', error);
-      toast.error('Unable to export TXT file.');
+
     }
+
   };
 
-  // Add and Update Note
+
+  // Add And Update Note
+
   const handleSave = async (data) => {
+
     if (editingNote) {
+
       const updatedNote = {
         ...editingNote,
         ...data,
         updatedAt: new Date().toISOString()
       };
+
       setNotes(oldNotes =>
         oldNotes.map(note =>
-          note.id === editingNote.id ? updatedNote : note
+          note.id === editingNote.id
+            ? updatedNote
+            : note
         )
       );
+
       await saveNoteAsText(updatedNote);
-      toast.success("Note Updated Successfully!");
+
+      toast.success('Note Updated Successfully!');
+
       setEditingNote(null);
+
     } else {
+
       const now = new Date().toISOString();
+
       const newNote = {
         id: Date.now(),
         ...data,
@@ -437,21 +615,34 @@ const Notes = () => {
         createdAt: now,
         updatedAt: now
       };
+
       setNotes(oldNotes => [newNote, ...oldNotes]);
+
       await saveNoteAsText(newNote);
-      toast.success("Note Created Successfully!");
+
+      toast.success('Note Created Successfully!');
+
     }
+
   };
+
 
   // Edit Note
+
   const handleEdit = (note) => {
+
     setEditingNote(note);
     setPage('create');
+
     navigate('/edit');
+
     window.scrollTo(0, 0);
+
   };
 
+
   // Delete Note
+
   const handleDelete = async (id) => {
 
     if (window.confirm('Are you sure you want to delete this note?')) {
@@ -460,7 +651,6 @@ const Notes = () => {
 
       try {
 
-        // Delete TXT file from selected folder
         if (noteToDelete?.sourceUri && selectedFolder) {
 
           await FolderAccess.deleteTextFile({
@@ -470,12 +660,11 @@ const Notes = () => {
 
         }
 
-        // Delete note from local storage state
         setNotes(oldNotes =>
           oldNotes.filter(note => note.id !== id)
         );
 
-        toast.success("Note Deleted Successfully!");
+        toast.success('Note Deleted Successfully!');
 
         if (editingNote?.id === id) {
           setEditingNote(null);
@@ -487,14 +676,25 @@ const Notes = () => {
         toast.error('Unable to delete TXT file');
 
       }
+
     }
+
   };
 
+
+  // View Note Details
+
   const handleViewDetails = (note) => {
+
     setSelectedNote(note);
     setPage('details');
+
     navigate('/view/details');
+
   };
+
+
+  // Open Incoming TXT File
 
   useEffect(() => {
 
@@ -504,11 +704,10 @@ const Notes = () => {
       if (incomingFileHandled.current) return;
 
       try {
+
         const result = await FolderAccess.readIncomingText();
 
         if (!result || !result.uri) return;
-
-        toast.info(`Folder Match: ${String(result.isInSelectedFolder)}`);
 
         incomingFileHandled.current = true;
 
@@ -534,11 +733,14 @@ const Notes = () => {
           };
 
           handleViewDetails(externalNote);
+
           return;
         }
 
         if (existingNote) {
+
           handleViewDetails(existingNote);
+
           return;
         }
 
@@ -559,31 +761,43 @@ const Notes = () => {
         handleViewDetails(newNote);
 
       } catch (error) {
+
         console.error('Open TXT Error:', error);
         toast.error('Unable to open TXT file');
+
       }
+
     };
 
+
     const handleFileOpen = () => {
+
       incomingFileHandled.current = false;
       openIncomingTextFile();
+
     };
 
     window.addEventListener('fileOpen', handleFileOpen);
 
-    // App first time launch
     openIncomingTextFile();
 
     return () => {
+
       window.removeEventListener('fileOpen', handleFileOpen);
+
     };
 
   }, []);
 
-  // Pin and Unpin
+
+  // Pin And Unpin
+
   const handleTogglePin = (id) => {
+
     const selected = notes.find(note => note.id === id);
+
     if (!selected) return;
+
     setNotes(oldNotes =>
       oldNotes.map(note =>
         note.id === id
@@ -591,14 +805,18 @@ const Notes = () => {
           : note
       )
     );
+
     if (selected.pinned) {
-      toast.success("Note UnPinned Successfully!");
+      toast.success('Note UnPinned Successfully!');
     } else {
-      toast.success("Note Pinned Successfully!");
+      toast.success('Note Pinned Successfully!');
     }
+
   };
 
-  // Search and Filter
+
+  // Search And Filter
+
   const filteredNotes = useMemo(() => {
 
     const query = searchText.toLowerCase().trim();
@@ -639,21 +857,33 @@ const Notes = () => {
     page
   ]);
 
+
+  // UI
+
   return (
     <>
+
       <Header
-        notesCount={notes.length}
-        pinnedCount={notes.filter(note => note.pinned).length}
         page={page}
-        editingNote={editingNote}
         setEditingNote={setEditingNote}
-        selectedNote={selectedNote}
         setSelectedNote={setSelectedNote}
         setPage={handlePageChange}
+        setShowSidebar={setShowSidebar}
       />
-      <main className="container">
+
+      <Sidebar
+        page={page}
+        setPage={handlePageChange}
+        notesCount={notes.length}
+        pinnedCount={notes.filter(note => note.pinned).length}
+        showSidebar={showSidebar}
+        setShowSidebar={setShowSidebar}
+      />
+
+      <main className="app-main">
 
         {/* HOME PAGE */}
+
         {page === 'home' && (
           <Home
             notes={notes}
@@ -665,7 +895,9 @@ const Notes = () => {
           />
         )}
 
+
         {/* SEARCH PAGE */}
+
         {page === 'search' && (
           <Search
             searchText={searchText}
@@ -679,36 +911,44 @@ const Notes = () => {
             handleEdit={handleEdit}
             handleDelete={handleDelete}
             handleTogglePin={handleTogglePin}
+            setPage={handlePageChange}
           />
         )}
 
+
         {/* SETTINGS PAGE */}
+
         {page === 'settings' && (
           <Settings
-            theme={theme}
-            setTheme={setTheme}
             handleChooseFolder={handleChooseFolder}
+            selectedFolder={selectedFolderPath}
             handlePageChange={handlePageChange}
           />
         )}
 
-        {/* Appearance page */}
+
+        {/* APPEARANCE PAGE */}
+
         {page === 'appearance' && (
           <Appearance />
         )}
 
+
         {/* APP INFO PAGE */}
+
         {page === 'info' && (
           <AppInfo updateInfo={updateInfo} />
         )}
 
+
         {/* CREATE NOTE PAGE */}
+
         {page === 'create' && !editingNote && (
           <CreateNote
             editingNote={null}
             handleSave={handleSave}
             setEditingNote={setEditingNote}
-            setPage={setPage}
+            setPage={handlePageChange}
           />
         )}
 
@@ -717,16 +957,17 @@ const Notes = () => {
             editingNote={editingNote}
             handleSave={handleSave}
             setEditingNote={setEditingNote}
-            setPage={setPage}
+            setPage={handlePageChange}
           />
         )}
 
 
         {/* VIEW NOTES PAGE */}
-        {(page === 'view') && (
+
+        {page === 'view' && (
           <ViewNotes
             page={page}
-            setPage={setPage}
+            setPage={handlePageChange}
             notes={notes}
             selectedNote={selectedNote}
             setSelectedNote={setSelectedNote}
@@ -745,6 +986,9 @@ const Notes = () => {
           />
         )}
 
+
+        {/* NOTE DETAILS PAGE */}
+
         {page === 'details' && selectedNote && (
           <NoteDetails
             selectedNote={selectedNote}
@@ -753,26 +997,27 @@ const Notes = () => {
             handleDelete={handleDelete}
             handleTogglePin={handleTogglePin}
             navigate={navigate}
-            setPage={setPage}
+            setPage={handlePageChange}
             handlePageChange={handlePageChange}
           />
         )}
 
+
+        {/* FAVORITES PAGE */}
+
         {page === 'pinned' && (
           <PinnedNotes
             notes={notes}
-            searchText={searchText}
-            setSearchText={setSearchText}
-            showPinnedOnly={showPinnedOnly}
-            setShowPinnedOnly={setShowPinnedOnly}
-            showUnPinned={showUnPinned}
-            setShowUnPinned={setShowUnPinned}
+            setPage={handlePageChange}
             handleViewDetails={handleViewDetails}
             handleEdit={handleEdit}
             handleDelete={handleDelete}
             handleTogglePin={handleTogglePin}
           />
         )}
+
+
+        {/* EXTERNAL SAVE PROMPT */}
 
         {showExternalSavePrompt && (
           <ExternalSavePrompt
@@ -784,9 +1029,8 @@ const Notes = () => {
       </main>
 
     </>
-
   );
 
-}
+};
 
 export default Notes;

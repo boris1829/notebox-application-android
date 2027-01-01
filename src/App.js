@@ -5,7 +5,6 @@ import { ToastContainer } from 'react-toastify';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import AppUpdateChecker from './AppUpdateChecker';
 import AndroidBackButton from './components/AndroidBackButton';
-import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
 const App = () => {
   return (
@@ -18,7 +17,8 @@ const App = () => {
           position="top-center"
           autoClose={1000}
           hideProgressBar={true}
-          theme="colored"
+          theme="light"
+          limit={1}
         />
 
         <Routes>

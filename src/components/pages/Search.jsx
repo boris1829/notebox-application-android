@@ -13,122 +13,91 @@ const Search = ({
     handleViewDetails,
     handleEdit,
     handleDelete,
-    handleTogglePin
+    handleTogglePin,
+    setPage
 }) => {
 
+    const handleBack = () => {
+        setPage('home');
+    };
+
     return (
-        <div className="container py-3">
+        <div className="search-page-container">
 
-            {/* SEARCH HEADER */}
+            {/* HEADER */}
 
-            <div
-                className="rounded-4 p-3 mb-3 shadow-sm"
-                style={{
-                    background: 'linear-gradient(135deg, #134e4a, #0d9488)',
-                    color: '#fff'
-                }}
-            >
+            <div className="search-page-header">
 
-                <div className="d-flex justify-content-between align-items-center">
+                <div className="search-header-left">
+
+                    <button
+                        type="button"
+                        className="page-back-button"
+                        onClick={handleBack}
+                        aria-label="Go Back"
+                    >
+                        <i className="bi bi-arrow-left"></i>
+                    </button>
 
                     <div>
-
-                        <small
-                            className="fw-bold"
-                            style={{
-                                fontSize: '10px',
-                                letterSpacing: '1px',
-                                opacity: 0.8
-                            }}
-                        >
-                            FIND ANYTHING
-                        </small>
-
-                        <h4 className="fw-bold mt-1 mb-1">
-                            Search Notes
+                        <h4 className="search-page-title">
+                            Search
                         </h4>
 
-                        <small className="opacity-75">
-                            Your ideas are just a search away.
+                        <small className="search-page-subtitle">
+                            Find your notes easily
                         </small>
-
-                    </div>
-
-                    <div
-                        className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                        style={{
-                            width: '45px',
-                            height: '45px',
-                            background: 'rgba(255,255,255,0.2)'
-                        }}
-                    >
-                        <i className="bi bi-search fs-4"></i>
                     </div>
 
                 </div>
 
-            </div>
-
-
-            {/* SEARCH BOX */}
-
-            <div className="card border-0 shadow-sm rounded-3 mb-3">
-
-                <div className="card-body p-2">
-
-                    <label
-                        className="form-label fw-semibold text-body mb-2"
-                        style={{ fontSize: '13px' }}
-                    >
-                        Search your collection
-                    </label>
-
-                    <SearchBar
-                        searchText={searchText}
-                        setSearchText={setSearchText}
-                        showPinnedOnly={showPinnedOnly}
-                        setShowPinnedOnly={setShowPinnedOnly}
-                        showUnPinned={showUnPinned}
-                        setShowUnPinned={setShowUnPinned}
-                    />
-
+                <div className="search-page-icon">
+                    <i className="bi bi-search"></i>
                 </div>
 
             </div>
 
+            {/* SEARCH BAR */}
+
+            <div className="search-bar-container">
+
+                <SearchBar
+                    searchText={searchText}
+                    setSearchText={setSearchText}
+                    showPinnedOnly={showPinnedOnly}
+                    setShowPinnedOnly={setShowPinnedOnly}
+                    showUnPinned={showUnPinned}
+                    setShowUnPinned={setShowUnPinned}
+                />
+
+            </div>
 
             {/* SEARCH RESULTS */}
 
             {searchText.trim() && filteredNotes.length > 0 && (
 
-                <div className="d-flex justify-content-between align-items-center mb-2">
+                <div className="search-results-header">
 
-                    <h6 className="fw-bold text-body mb-0">
-                        Search Results
-                    </h6>
+                    <small>Search Results</small>
 
-                    <span
-                        className="badge rounded-pill bg-success px-2 py-1"
-                        style={{ fontSize: '10px' }}
-                    >
-                        {filteredNotes.length} Found
+                    <span className="search-results-count">
+                        {filteredNotes.length} {filteredNotes.length === 1 ? 'Note' : 'Notes'} Found
                     </span>
 
                 </div>
 
             )}
 
-
             {/* NOTES LIST */}
 
             {filteredNotes.length > 0 ? (
 
-                <div className="row g-2">
+                <div className="search-notes-grid">
 
                     {filteredNotes.map(note => (
 
                         <div
-                            className="col-12 col-md-6 col-lg-4"
+                            className="search-notes-grid-item"
                             key={note.id}
                         >
 
@@ -148,31 +117,25 @@ const Search = ({
 
             ) : (
 
-                <div className="text-center py-4">
+                /* EMPTY STATE */
 
-                    <div
-                        className="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-2"
-                        style={{
-                            width: '60px',
-                            height: '60px',
-                            background: '#ccfbf1',
-                            color: '#0f766e'
-                        }}
-                    >
-                        <i className="bi bi-search fs-2"></i>
+                <div className="search-empty-state">
+
+                    <div className="search-empty-icon">
+                        <i className="bi bi-search"></i>
                     </div>
 
-                    <h6 className="fw-bold text-body mb-1">
+                    <h6>
                         {searchText.trim()
                             ? 'No Notes Found'
                             : 'Search Your Notes'}
                     </h6>
 
-                    <small className="text-secondary">
+                    <p>
                         {searchText.trim()
                             ? 'Try another title or keyword.'
                             : 'Enter a title or keyword to find your notes.'}
-                    </small>
+                    </p>
 
                 </div>
 

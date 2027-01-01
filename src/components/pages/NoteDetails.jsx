@@ -11,140 +11,136 @@ const NoteDetails = ({
     handlePageChange
 }) => {
 
+    const formatDate = (date) => {
+        if (!date) return '';
+
+        const parsedDate = new Date(date);
+
+        if (isNaN(parsedDate.getTime())) return '';
+
+        const day = String(parsedDate.getDate()).padStart(2, '0');
+        const month = String(parsedDate.getMonth() + 1).padStart(2, '0');
+        const year = parsedDate.getFullYear();
+
+        return `${day}/${month}/${year}`;
+    };
+
+    const handleBack = () => {
+        handlePageChange('view');
+    };
+
+    const handleEditNote = () => {
+        handleEdit(selectedNote);
+        setSelectedNote(null);
+    };
+
+    const handleToggleFavorite = () => {
+        handleTogglePin(selectedNote.id);
+
+        setSelectedNote({
+            ...selectedNote,
+            pinned: !selectedNote.pinned
+        });
+    };
+
+    const handleDeleteNote = () => {
+        handleDelete(selectedNote.id);
+        setSelectedNote(null);
+        setPage('view');
+        navigate('/view');
+    };
+
     return (
-        <div className="container py-3">
+        <div className="note-details-container">
 
-            {/* NOTE HEADER */}
+            {/* TOP BAR */}
 
-            <div className="mb-3">
+            <div className="note-details-topbar">
 
-                <div className="d-flex align-items-center gap-2 mb-2">
+                <button
+                    type="button"
+                    className="page-back-button"
+                    onClick={handleBack}
+                    aria-label="Go Back"
+                >
+                    <i className="bi bi-arrow-left"></i>
+                </button>
 
-                    <i className="bi bi-journal-text text-primary"></i>
-
-                    <small className="text-primary fw-bold">
-                        NOTE DETAILS
-                    </small>
-
-                    {selectedNote.pinned && (
-                        <span className="badge bg-warning-subtle text-warning-emphasis ms-auto">
-                            <i className="bi bi-pin-angle-fill me-1"></i>
-                            Pinned
-                        </span>
+                <small className="note-details-date">
+                    <i className="bi bi-calendar3"></i>
+                    {formatDate(
+                        selectedNote.updatedAt || selectedNote.createdAt
                     )}
-
-                </div>
-
-                <h4 className="fw-bold text-body mb-0">
-                    {selectedNote.title}
-                </h4>
+                </small>
 
             </div>
 
+            {/* NOTE TITLE */}
+
+            <div className="note-details-heading">
+
+                <h3 className="note-details-title">
+                    {selectedNote.title}
+                </h3>
+
+                {selectedNote.pinned && (
+                    <span className="note-favorite-badge">
+                        <i className="bi bi-heart-fill"></i>
+                        Favorite
+                    </span>
+                )}
+
+            </div>
 
             {/* NOTE CONTENT */}
 
-            <div className="card border-0 shadow-sm rounded-3 mb-3">
+            <div className="note-details-content-card">
 
-                <div className="card-body p-3">
-
-                    <div className="d-flex align-items-center gap-2 mb-2 text-secondary">
-
-                        <i className="bi bi-file-text"></i>
-
-                        <small className="fw-semibold">
-                            CONTENT
-                        </small>
-
-                    </div>
-
-                    <div
-                        className="note-content text-body"
-                        style={{
-                            whiteSpace: 'pre-wrap',
-                            overflowWrap: 'anywhere',
-                            lineHeight: '1.6',
-                            minHeight: '100px',
-                            fontSize: '15px'
-                        }}
-                    >
-                        {selectedNote.content}
-                    </div>
-
+                <div className="note-details-content">
+                    {selectedNote.content}
                 </div>
 
             </div>
 
+            {/* NOTE ACTIONS */}
 
-            {/* ACTION BUTTONS */}
+            {!selectedNote.isExternal && (
 
-            {!selectedNote?.isExternal && (
+                <div className="note-details-actions">
 
-                <div className="mb-3">
+                    <button
+                        type="button"
+                        className="note-action-button edit-action"
+                        onClick={handleEditNote}
+                    >
+                        <i className="bi bi-pencil-square"></i>
+                        Edit
+                    </button>
 
-                    <small className="fw-bold text-secondary d-block mb-2">
-                        NOTE ACTIONS
-                    </small>
+                    <button
+                        type="button"
+                        className={`note-action-button favorite-action ${selectedNote.pinned ? 'favorited' : ''}`}
+                        onClick={handleToggleFavorite}
+                    >
+                        <i className={`bi ${selectedNote.pinned ? 'bi-heart-fill' : 'bi-heart'}`}></i>
 
-                    <div className="d-flex gap-2 flex-wrap">
+                        {selectedNote.pinned
+                            ? 'Remove Favorite'
+                            : 'Favorite'}
+                    </button>
 
-                        <button
-                            className="btn btn-primary btn-sm rounded-pill px-3"
-                            onClick={() => {
-                                handleEdit(selectedNote);
-                                setSelectedNote(null);
-                            }}
-                        >
-                            <i className="bi bi-pencil me-1"></i>
-                            Edit
-                        </button>
-
-                        <button
-                            className="btn btn-outline-danger btn-sm rounded-pill px-3"
-                            onClick={() => {
-                                handleDelete(selectedNote.id);
-                                setSelectedNote(null);
-                                setPage('view');
-                                navigate('/view');
-                            }}
-                        >
-                            <i className="bi bi-trash me-1"></i>
-                            Delete
-                        </button>
-
-                        <button
-                            className={`btn btn-sm rounded-pill px-3 ${selectedNote.pinned
-                                    ? 'btn-warning'
-                                    : 'btn-outline-warning'
-                                }`}
-                            onClick={() => {
-                                handleTogglePin(selectedNote.id);
-                                setSelectedNote({
-                                    ...selectedNote,
-                                    pinned: !selectedNote.pinned
-                                });
-                            }}
-                        >
-                            <i className="bi bi-pin-angle-fill me-1"></i>
-                            {selectedNote.pinned ? 'Unpin' : 'Pin'}
-                        </button>
-
-                    </div>
+                    <button
+                        type="button"
+                        className="note-action-button delete-action"
+                        onClick={handleDeleteNote}
+                    >
+                        <i className="bi bi-trash3"></i>
+                        Delete
+                    </button>
 
                 </div>
 
             )}
-
-
-            {/* BACK BUTTON */}
-
-            <button
-                className="btn btn-light btn-sm border rounded-pill px-3 mt-1"
-                onClick={() => handlePageChange('view')}
-            >
-                <i className="bi bi-arrow-left me-1"></i>
-                Back to Notes
-            </button>
 
         </div>
     );

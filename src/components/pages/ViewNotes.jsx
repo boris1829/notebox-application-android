@@ -19,106 +19,74 @@ const ViewNotes = ({
     handleViewDetails
 }) => {
 
+    const pinnedCount = notes.filter(note => note.pinned).length;
+    const unPinnedCount = notes.length - pinnedCount;
+
+    const handleBack = () => {
+        setPage('home');
+        navigate('/home');
+    };
+
+    const handleFilter = (filter) => {
+
+        if (filter === 'all') {
+            setPage('view');
+            navigate('/view');
+            setShowPinnedOnly(false);
+            setShowUnPinned(false);
+        }
+
+        if (filter === 'pinned') {
+            setShowPinnedOnly(true);
+            setShowUnPinned(false);
+        }
+
+        if (filter === 'unpinned') {
+            setShowPinnedOnly(false);
+            setShowUnPinned(true);
+        }
+    };
+
+    const activeFilter = showPinnedOnly
+        ? 'pinned'
+        : showUnPinned
+            ? 'unpinned'
+            : 'all';
+
     return (
-        <div className="container py-3">
+        <div className="view-notes-container">
 
-            {/* PAGE HEADER */}
+            <div className="view-notes-header">
 
-            <div className="mb-3">
+                <div className="view-header-left">
 
-                <div className="d-flex justify-content-between align-items-center mb-2">
+                    <button
+                        type="button"
+                        className="page-back-button"
+                        onClick={handleBack}
+                        aria-label="Go Back"
+                    >
+                        <i className="bi bi-arrow-left"></i>
+                    </button>
 
                     <div>
-                        <small
-                            className="fw-bold"
-                            style={{
-                                color: '#6366f1',
-                                fontSize: '10px',
-                                letterSpacing: '1px'
-                            }}
-                        >
-                            YOUR COLLECTION
+                        <h4 className="view-notes-title">Notes</h4>
+
+                        <small className="view-notes-subtitle">
+                            {notes.length} {notes.length === 1 ? 'note' : 'notes'} in total
                         </small>
-
-                        <h4 className="fw-bold mb-0" style={{ color: '#1e293b' }}>
-                            My Notes
-                        </h4>
-
-                        <small className="text-secondary">
-                            All your thoughts in one place.
-                        </small>
-                    </div>
-
-                    <div
-                        className="rounded-3 d-flex align-items-center justify-content-center"
-                        style={{
-                            width: '40px',
-                            height: '40px',
-                            background: '#dbeafe',
-                            color: '#2563eb'
-                        }}
-                    >
-                        <i className="bi bi-journals fs-5"></i>
                     </div>
 
                 </div>
 
-
-                {/* FILTER TABS */}
-
-                <div className="d-flex gap-2 p-1 rounded-3 bg-body-tertiary">
-
-                    <button
-                        className={`btn btn-sm flex-fill rounded-3 fw-semibold ${!showPinnedOnly && !showUnPinned
-                            ? 'btn-primary shadow-sm'
-                            : 'btn-transparent text-secondary'
-                            }`}
-                        onClick={() => {
-                            setPage('view');
-                            navigate('/view');
-                            setShowPinnedOnly(false);
-                            setShowUnPinned(false);
-                        }}
-                    >
-                        All <span className="ms-1">{notes.length}</span>
-                    </button>
-
-                    <button
-                        className={`btn btn-sm flex-fill rounded-3 fw-semibold ${showPinnedOnly
-                            ? 'btn-warning shadow-sm text-dark'
-                            : 'btn-transparent text-secondary'
-                            }`}
-                        onClick={() => {
-                            setShowPinnedOnly(true);
-                            setShowUnPinned(false);
-                        }}
-                    >
-                        <i className="bi bi-pin-angle-fill me-1"></i>
-                        {notes.filter(note => note.pinned).length}
-                    </button>
-
-                    <button
-                        className={`btn btn-sm flex-fill rounded-3 fw-semibold ${showUnPinned
-                            ? 'btn-secondary shadow-sm'
-                            : 'btn-transparent text-secondary'
-                            }`}
-                        onClick={() => {
-                            setShowPinnedOnly(false);
-                            setShowUnPinned(true);
-                        }}
-                    >
-                        <i className="bi bi-pin me-1"></i>
-                        {notes.filter(note => !note.pinned).length}
-                    </button>
-
+                <div className="view-notes-icon">
+                    <i className="bi bi-journal-text"></i>
                 </div>
 
             </div>
 
+            <div className="view-notes-search">
 
-            {/* SEARCH */}
-
-            <div className="mb-3">
                 <SearchBar
                     searchText={searchText}
                     setSearchText={setSearchText}
@@ -127,22 +95,80 @@ const ViewNotes = ({
                     showUnPinned={showUnPinned}
                     setShowUnPinned={setShowUnPinned}
                 />
+
             </div>
 
+            {/* FILTER TABS */}
 
-            {/* NOTES LIST */}
+            <div className="notes-filter-tabs">
+
+                <button
+                    type="button"
+                    className={`notes-filter-button ${activeFilter === 'all' ? 'active' : ''}`}
+                    onClick={() => handleFilter('all')}
+                >
+                    <span>All</span>
+                    {' '}
+                    <span className="filter-count">{notes.length}</span>
+                </button>
+
+                <button
+                    type="button"
+                    className={`notes-filter-button ${activeFilter === 'pinned' ? 'active' : ''}`}
+                    onClick={() => handleFilter('pinned')}
+                >
+                    <i className="bi bi-heart-fill"></i>
+                    {" "}
+                    <span>Favorites</span>
+                    {" "}
+                    <span className="filter-count">{pinnedCount}</span>
+                </button>
+
+                <button
+                    type="button"
+                    className={`notes-filter-button ${activeFilter === 'unpinned' ? 'active' : ''}`}
+                    onClick={() => handleFilter('unpinned')}
+                >
+                    <i className="bi bi-journal"></i>
+                    {" "}
+                    <span>Others</span>
+                    {" "}
+                    <span className="filter-count">{unPinnedCount}</span>
+                </button>
+
+            </div>
+
+            {filteredNotes.length > 0 && (
+
+                <div className="notes-result-info">
+
+                    <small>
+                        {filteredNotes.length} {filteredNotes.length === 1 ? 'note' : 'notes'} found
+                    </small>
+
+                    {searchText && (
+                        <button
+                            type="button"
+                            onClick={() => setSearchText('')}
+                        >
+                            Clear Search
+                        </button>
+                    )}
+
+                </div>
+
+            )}
 
             {filteredNotes.length > 0 ? (
 
-                <div className="row g-2">
+                <div className="view-notes-grid">
 
                     {filteredNotes.map(note => (
 
                         <div
-                            className="col-12 col-md-6 col-lg-4"
+                            className="view-notes-grid-item"
                             key={note.id}
                         >
-
                             <NoteCard
                                 note={note}
                                 onView={() => handleViewDetails(note)}
@@ -150,7 +176,6 @@ const ViewNotes = ({
                                 onDelete={handleDelete}
                                 onTogglePin={handleTogglePin}
                             />
-
                         </div>
 
                     ))}
@@ -159,27 +184,27 @@ const ViewNotes = ({
 
             ) : (
 
-                <div className="text-center py-4">
+                <div className="view-notes-empty">
 
-                    <div
-                        className="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-2"
-                        style={{
-                            width: '60px',
-                            height: '60px',
-                            background: '#e0e7ff',
-                            color: '#4f46e5'
-                        }}
-                    >
-                        <i className="bi bi-journal-x fs-2"></i>
+                    <div className="view-empty-icon">
+                        <i className="bi bi-journal-x"></i>
                     </div>
 
-                    <h6 className="fw-bold text-body mb-1">
-                        No Notes Found
+                    <h6>
+                        {searchText
+                            ? 'No Matching Notes'
+                            : activeFilter === 'pinned'
+                                ? 'No Favorite Notes'
+                                : activeFilter === 'unpinned'
+                                    ? 'No Other Notes'
+                                    : 'No Notes Yet'}
                     </h6>
 
-                    <small className="text-secondary">
-                        No matching notes available.
-                    </small>
+                    <p>
+                        {searchText
+                            ? 'Try searching with a different keyword.'
+                            : 'Your notes will appear here.'}
+                    </p>
 
                 </div>
 
